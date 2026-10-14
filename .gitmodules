@@ -1,0 +1,6 @@
+[submodule "lib/APCpp"]
+	path = lib/APCpp
+	url = https://github.com/N00byKing/APCpp
+[submodule "lib/lib/minhook"]
+	path = lib/lib/minhook
+	url = https://github.com/TsudaKageyu/minhook
