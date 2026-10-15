@@ -1,19 +1,15 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 #include <filesystem>
 #include <winternl.h>
-
 #include <SDKDDKVer.h>
-#include <fstream>
-#include <vector>
 #include <Windows.h>
-
+#include <thread>;
 #include "DInput8.h"
-
-#include <Unknwn.h>
-std::ofstream out("outLog.txt");
+#include "APWatcher.h"
+#include "log.h"
 
 void Initialize() {
-    out << "Start\n";
+    LogToFile("INIT", "Beginning initialization.");
     char syspath[MAX_PATH];
     GetSystemDirectoryA(syspath, MAX_PATH);
     strcat_s(syspath, "\\dinput8.dll");
@@ -21,8 +17,8 @@ void Initialize() {
     if (hMod > (HMODULE)31) {
         oDirectInput8Create = (tDirectInput8Create)GetProcAddress(hMod, "DirectInput8Create");
     }
-    out << "DInput8Create\n" << syspath << "\n";
-    out.close();
+    LogToFile("INIT", std::format("dinput8 found at {0}.",  syspath));
+    LogToFile("INIT", "Initializing APWatcher.");
 }
 
 BOOL APIENTRY DllMain( HMODULE hModule,

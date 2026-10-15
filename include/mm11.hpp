@@ -1,10 +1,5 @@
 // Created with ReClass.NET 1.2 by KN4CK3R
-typedef short int16_t;
-typedef unsigned short uint16_t;
-typedef int int32_t;
-typedef unsigned int uint32_t;
-typedef long int int64_t;
-typedef long unsigned int uint64_t;
+#pragma once
 enum class EnemyID : int32_t
 {
 	em000 = 0,
@@ -96,18 +91,18 @@ public:
 	float mDeltaTimeLimite; //0x0088
 	float mGlobalSpeed; //0x008C
 	char pad_0090[262400]; //0x0090
-	void* N000100EF; //0x40190
-	void* N000100F0; //0x40198
-	void* N000100F1; //0x401A0
-	void* N000100F2; //0x401A8
-	void* N000100F3; //0x401B0
+	void *N000100EF; //0x40190
+	void *N000100F0; //0x40198
+	void *N000100F1; //0x401A0
+	void *N000100F2; //0x401A8
+	void *N000100F3; //0x401B0
 	char pad_401B8[264]; //0x401B8
-	class sGame* mpGame; //0x402C0
+	class sGame *mpGame; //0x402C0
 	char pad_402C8[32]; //0x402C8
-	class sPlayerManager* mpPlayerManager; //0x402E8
-	class sEnemyManager* mpEnemyManager; //0x402F0
+	class sPlayerManager *mpPlayerManager; //0x402E8
+	class sEnemyManager *mpEnemyManager; //0x402F0
 	char pad_402F8[520]; //0x402F8
-
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -126,8 +121,8 @@ public:
 	uint32_t mLength; //0x0008
 	uint32_t mMaxLength; //0x000C
 	char pad_0010[8]; //0x0010
-	class rPropParam* (*mArray)[128]; //0x0018
-
+	class rPropParam *(*mArray)[128]; //0x0018
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -154,7 +149,7 @@ public:
 	uint16_t N00012318; //0x4E42
 	int32_t N00012319; //0x4E44
 	char pad_4E48[32]; //0x4E48
-
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -174,7 +169,7 @@ public:
 	uint32_t mStageNo; //0x0050
 	uint32_t mDemoStageNo; //0x0054
 	char pad_0058[344]; //0x0058
-
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -187,70 +182,92 @@ public:
 	virtual void Function9();
 }; //Size: 0x01B0
 
+class SaveFile
+{
+public:
+	uint64_t SaveHash; //0x0000
+	uint32_t GameTimer; //0x0008
+	uint32_t N00009EB5; //0x000C
+	uint32_t ScrewTotal; //0x0010
+	uint32_t StageCompletion; //0x0014
+	uint32_t WilyStagesUnlocked; //0x0018
+	uint32_t Weapons1; //0x001C
+	char pad_0020[412]; //0x0020
+	uint32_t N00009EEB; //0x01BC
+	uint32_t Lives; //0x01C0
+	uint32_t N00009EEC; //0x01C4
+	uint32_t ETanks; //0x01C8
+	uint32_t N00009EED; //0x01CC
+	uint32_t MTank; //0x01D0
+	uint32_t N00009EEE; //0x01D4
+	uint32_t WTanks; //0x01D8
+	uint32_t N00009EEF; //0x01DC
+	uint32_t EnergyBalancer; //0x01E0
+	uint32_t N00009EF0; //0x01E4
+	uint32_t PierceProtect; //0x01E8
+	uint32_t N00009EF1; //0x01EC
+	uint32_t SuperGuard; //0x01F0
+	uint32_t N00009EF2; //0x01F4
+	uint32_t AutoCharge; //0x01F8
+	uint32_t N00009EF3; //0x01FC
+	uint32_t EddieCall; //0x0200
+	uint32_t N00009EF4; //0x0204
+	uint32_t BeatCall; //0x0208
+	uint32_t N00009EF5; //0x020C
+	uint32_t TankCapacity; //0x0210
+	uint32_t N00009EF6; //0x0214
+	uint32_t BuddyCallUp; //0x0218
+	uint32_t N00009EF7; //0x021C
+	uint32_t ScrewsUp; //0x0220
+	uint32_t N00009EF8; //0x0224
+	uint32_t EnergyUp; //0x0228
+	uint32_t N00009EF9; //0x022C
+	uint32_t WeaponUp; //0x0230
+	uint32_t N00009EFA; //0x0234
+	uint32_t ShockAbsorber; //0x0238
+	uint32_t N00009EFB; //0x023C
+	uint32_t BusterUp; //0x0240
+	uint32_t N00009EFC; //0x0244
+	uint32_t BalancerNeo; //0x0248
+	uint32_t N00009FFA; //0x024C
+	uint32_t CoolingFan; //0x0250
+	uint32_t N00009FFE; //0x0254
+	uint32_t Awakener; //0x0258
+	uint32_t N00009FCB; //0x025C
+	uint32_t SpeedBoost; //0x0260
+	uint32_t N0000A004; //0x0264
+	uint32_t PowerShield; //0x0268
+	uint32_t N0000A007; //0x026C
+	uint32_t EnergyDispenser; //0x0270
+	uint32_t N0000A00A; //0x0274
+	uint32_t CoolingPlus; //0x0278
+	uint32_t N00009FC9; //0x027C
+	uint32_t SpikeShoes; //0x0280
+	uint32_t N00009FC7; //0x0284
+	uint32_t MysteryChip; //0x0288
+	uint32_t N00009FC5; //0x028C
+	bool EquippedChips[16]; //0x0290
+	char pad_02A0[332]; //0x02A0
+	uint32_t N00009F2F; //0x03EC
+	uint32_t Weapons2; //0x03F0
+	char pad_03F4[4]; //0x03F4
+}; //Size: 0x03F8
+
 class sSaveDataExt
 {
 public:
-	char pad_0008[14472]; //0x0008
-	uint32_t ScrewTotal; //0x3890
-	uint32_t StageCompletion; //0x3894
-	char pad_3898[424]; //0x3898
-	uint32_t Lives; //0x3A40
-	char pad_3A44[4]; //0x3A44
-	uint32_t ETanks; //0x3A48
-	char pad_3A4C[4]; //0x3A4C
-	uint32_t MTank; //0x3A50
-	char pad_3A54[4]; //0x3A54
-	uint32_t WTanks; //0x3A58
-	char pad_3A5C[4]; //0x3A5C
-	uint32_t EnergyBalancer; //0x3A60
-	char pad_3A64[4]; //0x3A64
-	uint32_t PierceProtect; //0x3A68
-	char pad_3A6C[4]; //0x3A6C
-	uint32_t SuperGuard; //0x3A70
-	char pad_3A74[4]; //0x3A74
-	uint32_t AutoCharge; //0x3A78
-	char pad_3A7C[4]; //0x3A7C
-	uint32_t EddieCall; //0x3A80
-	char pad_3A84[4]; //0x3A84
-	uint32_t BeatCall; //0x3A88
-	char pad_3A8C[4]; //0x3A8C
-	uint32_t TankCapacity; //0x3A90
-	char pad_3A94[4]; //0x3A94
-	uint32_t BuddyCallUp; //0x3A98
-	char pad_3A9C[4]; //0x3A9C
-	uint32_t ScrewsUp; //0x3AA0
-	char pad_3AA4[4]; //0x3AA4
-	uint32_t EnergyUp; //0x3AA8
-	char pad_3AAC[4]; //0x3AAC
-	uint32_t WeaponUp; //0x3AB0
-	char pad_3AB4[4]; //0x3AB4
-	uint32_t ShockAbsorber; //0x3AB8
-	char pad_3ABC[4]; //0x3ABC
-	uint32_t BusterUp; //0x3AC0
-	char pad_3AC4[4]; //0x3AC4
-	uint32_t BalancerNeo; //0x3AC8
-	char pad_3ACC[4]; //0x3ACC
-	uint32_t CoolingFan; //0x3AD0
-	char pad_3AD4[4]; //0x3AD4
-	uint32_t Awakener; //0x3AD8
-	char pad_3ADC[4]; //0x3ADC
-	uint32_t SpeedBoost; //0x3AE0
-	char pad_3AE4[4]; //0x3AE4
-	uint32_t PowerShield; //0x3AE8
-	char pad_3AEC[4]; //0x3AEC
-	uint32_t EnergyDispenser; //0x3AF0
-	char pad_3AF4[4]; //0x3AF4
-	uint32_t CoolingPlus; //0x3AF8
-	char pad_3AFC[4]; //0x3AFC
-	uint32_t SpikeShoes; //0x3B00
-	char pad_3B04[4]; //0x3B04
-	uint32_t MysteryChip; //0x3B08
-	char pad_3B0C[4]; //0x3B0C
-	bool EquippedChips[16]; //0x3B10
-	char pad_3B20[336]; //0x3B20
-	uint32_t WeaponStatus; //0x3C70
-	char pad_3C74[3492]; //0x3C74
-
+	char pad_0008[6328]; //0x0008
+	class SaveFile SaveSlot1; //0x18C0
+	class SaveFile SaveSlot2; //0x1CB8
+	class SaveFile SaveSlot3; //0x20B0
+	class SaveFile SaveSlot4; //0x24A8
+	class SaveFile SaveSlot5; //0x28A0
+	class SaveFile SaveSlot6; //0x2C98
+	class SaveFile SaveSlot7; //0x3090
+	class SaveFile SaveSlot8; //0x3488
+	class SaveFile CurrentSave; //0x3880
+	char pad_3C78[3484]; //0x3C78
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -261,7 +278,7 @@ public:
 	virtual void Function7();
 	virtual void Function8();
 	virtual void Function9();
-}; //Size: 0x4A18
+}; //Size: 0x4A14
 
 class rPropParam
 {
@@ -277,7 +294,7 @@ public:
 	char pad_005C[4]; //0x005C
 	uint64_t mID; //0x0060
 	char pad_0068[24]; //0x0068
-	void* mpEditObject; //0x0080
+	void *mpEditObject; //0x0080
 	char pad_0088[8]; //0x0088
 }; //Size: 0x0090
 
@@ -293,7 +310,7 @@ public:
 	char pad_0008[56]; //0x0008
 	class cPlParamCommon mPlParamCommon; //0x0040
 	char pad_0450[24]; //0x0450
-	class uPl000* mpPlayer; //0x0468
+	class uPl000 *mpPlayer; //0x0468
 	uint32_t mCtrlPlayerID; //0x0470
 	uint32_t Weapons; //0x0474
 	uint32_t N0001212B; //0x0478
@@ -308,7 +325,7 @@ public:
 	uint32_t CoilEnergy; //0x049C
 	uint32_t JetEnergy; //0x04A0
 	char pad_04A4[452]; //0x04A4
-
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -320,12 +337,6 @@ public:
 	virtual void Function8();
 	virtual void Function9();
 }; //Size: 0x0668
-
-class N00012303
-{
-public:
-	char pad_0000[8]; //0x0000
-}; //Size: 0x0008
 
 class uPl000
 {
@@ -339,18 +350,24 @@ public:
 	float N00012C76; //0x1304
 	float N000125C4; //0x1308
 	float N00012C79; //0x130C
-	char pad_1310[7328]; //0x1310
+	char pad_1310[1320]; //0x1310
+	int32_t mHpMax; //0x1838
+	int32_t mHp; //0x183C
+	char pad_1840[6000]; //0x1840
 	float N00012959; //0x2FB0
 	char pad_2FB4[1436]; //0x2FB4
 	uint32_t AvailableWeapons[9]; //0x3550
-	uint32_t N00012A0E; //0x3574
-	char pad_3578[4]; //0x3578
-	uint32_t N00012A0F; //0x357C
-	float mChargeFrame; //0x3580
-	uint32_t mChargeLevel; //0x3584
-	float mChargeUnkn; //0x3588
-	char pad_358C[4780]; //0x358C
-
+	uint8_t RushJet; //0x3574
+	uint8_t RushCoil; //0x3575
+	uint16_t N00009A9B; //0x3576
+	uint32_t N00012CED; //0x3578
+	char pad_357C[40]; //0x357C
+	float N00012A0F; //0x35A4
+	float mChargeFrame; //0x35A8
+	uint32_t mChargeLevel; //0x35AC
+	float mChargeUnkn; //0x35B0
+	char pad_35B4[4720]; //0x35B4
+	
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -361,4 +378,4 @@ public:
 	virtual void Function7();
 	virtual void Function8();
 	virtual void Function9();
-}; //Size: 0x4838
+}; //Size: 0x4824
