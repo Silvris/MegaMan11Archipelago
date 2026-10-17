@@ -3,12 +3,14 @@
 #include <winternl.h>
 #include <SDKDDKVer.h>
 #include <Windows.h>
-#include <thread>;
+#include <thread>
 #include "DInput8.h"
 #include "APWatcher.h"
+#include "hooks.h"
 #include "log.h"
 
 void Initialize() {
+    InitLog();
     LogToFile("INIT", "Beginning initialization.");
     char syspath[MAX_PATH];
     GetSystemDirectoryA(syspath, MAX_PATH);
@@ -19,6 +21,8 @@ void Initialize() {
     }
     LogToFile("INIT", std::format("dinput8 found at {0}.",  syspath));
     LogToFile("INIT", "Initializing APWatcher.");
+    DWORD thread;
+    CreateThread(NULL, 0, MainLoop, 0, 0, &thread);
 }
 
 BOOL APIENTRY DllMain( HMODULE hModule,

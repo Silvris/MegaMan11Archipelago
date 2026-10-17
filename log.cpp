@@ -1,7 +1,14 @@
 #include <fstream>
-static std::ofstream log("mm11_archipelago.log");
 
 void LogToFile(std::string channel, std::string message) {
-	log << "[" << channel << "]: " << message << "\n";
+	std::ofstream logger("mm11_archipelago.log", std::ios::app);
+	logger << "[" << channel << "]: " << message << "\n";
+	logger.flush();
+}
+
+void InitLog() {
+	std::ofstream logger("mm11_archipelago.log", std::ios::trunc);
+	logger << "[LOG]: Logging initialized.\n";
+	logger.flush();
 }
 

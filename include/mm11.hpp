@@ -1,5 +1,7 @@
-// Created with ReClass.NET 1.2 by KN4CK3R
 #pragma once
+#include "types.h"
+// Created with ReClass.NET 1.2 by KN4CK3R
+
 enum class EnemyID : int32_t
 {
 	em000 = 0,
@@ -91,18 +93,18 @@ public:
 	float mDeltaTimeLimite; //0x0088
 	float mGlobalSpeed; //0x008C
 	char pad_0090[262400]; //0x0090
-	void *N000100EF; //0x40190
-	void *N000100F0; //0x40198
-	void *N000100F1; //0x401A0
-	void *N000100F2; //0x401A8
-	void *N000100F3; //0x401B0
+	void* N000100EF; //0x40190
+	void* N000100F0; //0x40198
+	void* N000100F1; //0x401A0
+	void* N000100F2; //0x401A8
+	void* N000100F3; //0x401B0
 	char pad_401B8[264]; //0x401B8
-	class sGame *mpGame; //0x402C0
+	class sGame* mpGame; //0x402C0
 	char pad_402C8[32]; //0x402C8
-	class sPlayerManager *mpPlayerManager; //0x402E8
-	class sEnemyManager *mpEnemyManager; //0x402F0
+	class sPlayerManager* mpPlayerManager; //0x402E8
+	class sEnemyManager* mpEnemyManager; //0x402F0
 	char pad_402F8[520]; //0x402F8
-	
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -121,8 +123,8 @@ public:
 	uint32_t mLength; //0x0008
 	uint32_t mMaxLength; //0x000C
 	char pad_0010[8]; //0x0010
-	class rPropParam *(*mArray)[128]; //0x0018
-	
+	class rPropParam* (*mArray)[128]; //0x0018
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -149,7 +151,7 @@ public:
 	uint16_t N00012318; //0x4E42
 	int32_t N00012319; //0x4E44
 	char pad_4E48[32]; //0x4E48
-	
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -169,7 +171,7 @@ public:
 	uint32_t mStageNo; //0x0050
 	uint32_t mDemoStageNo; //0x0054
 	char pad_0058[344]; //0x0058
-	
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -191,7 +193,7 @@ public:
 	uint32_t ScrewTotal; //0x0010
 	uint32_t StageCompletion; //0x0014
 	uint32_t WilyStagesUnlocked; //0x0018
-	uint32_t Weapons1; //0x001C
+	uint32_t WeaponTutorials; //0x001C
 	char pad_0020[412]; //0x0020
 	uint32_t N00009EEB; //0x01BC
 	uint32_t Lives; //0x01C0
@@ -267,7 +269,7 @@ public:
 	class SaveFile SaveSlot8; //0x3488
 	class SaveFile CurrentSave; //0x3880
 	char pad_3C78[3484]; //0x3C78
-	
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -294,7 +296,7 @@ public:
 	char pad_005C[4]; //0x005C
 	uint64_t mID; //0x0060
 	char pad_0068[24]; //0x0068
-	void *mpEditObject; //0x0080
+	void* mpEditObject; //0x0080
 	char pad_0088[8]; //0x0088
 }; //Size: 0x0090
 
@@ -310,7 +312,7 @@ public:
 	char pad_0008[56]; //0x0008
 	class cPlParamCommon mPlParamCommon; //0x0040
 	char pad_0450[24]; //0x0450
-	class uPl000 *mpPlayer; //0x0468
+	class uPl000* mpPlayer; //0x0468
 	uint32_t mCtrlPlayerID; //0x0470
 	uint32_t Weapons; //0x0474
 	uint32_t N0001212B; //0x0478
@@ -325,7 +327,7 @@ public:
 	uint32_t CoilEnergy; //0x049C
 	uint32_t JetEnergy; //0x04A0
 	char pad_04A4[452]; //0x04A4
-	
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -350,7 +352,9 @@ public:
 	float N00012C76; //0x1304
 	float N000125C4; //0x1308
 	float N00012C79; //0x130C
-	char pad_1310[1320]; //0x1310
+	char pad_1310[1304]; //0x1310
+	uint32_t N00012668; //0x1828
+	char pad_182C[12]; //0x182C
 	int32_t mHpMax; //0x1838
 	int32_t mHp; //0x183C
 	char pad_1840[6000]; //0x1840
@@ -367,7 +371,7 @@ public:
 	uint32_t mChargeLevel; //0x35AC
 	float mChargeUnkn; //0x35B0
 	char pad_35B4[4720]; //0x35B4
-	
+
 	virtual void Function0();
 	virtual void Function1();
 	virtual void Function2();
@@ -378,4 +382,109 @@ public:
 	virtual void Function7();
 	virtual void Function8();
 	virtual void Function9();
+	virtual void Function10();
+	virtual void Function11();
+	virtual void Function12();
+	virtual void Function13();
+	virtual void Function14();
+	virtual void Function15();
+	virtual void Function16();
+	virtual void Function17();
+	virtual void Function18();
+	virtual void Function19();
+	virtual void Function20();
+	virtual void Function21();
+	virtual void Function22();
+	virtual void Function23();
+	virtual void Function24();
+	virtual void Function25();
+	virtual void Function26();
+	virtual void Function27();
+	virtual void Function28();
+	virtual void Function29();
+	virtual void Function30();
+	virtual void Function31();
+	virtual void Function32();
+	virtual void Function33();
+	virtual void Function34();
+	virtual void Function35();
+	virtual void Function36();
+	virtual void Function37();
+	virtual void Function38();
+	virtual void Function39();
+	virtual void Function40();
+	virtual void Function41();
+	virtual void Function42();
+	virtual void Function43();
+	virtual void Function44();
+	virtual void Function45();
+	virtual void Function46();
+	virtual void Function47();
+	virtual void Function48();
+	virtual void Function49();
+	virtual void Function50();
+	virtual void Function51();
+	virtual void Function52();
+	virtual void Function53();
+	virtual void Function54();
+	virtual void Function55();
+	virtual void Function56();
+	virtual void Function57();
+	virtual void Function58();
+	virtual void Function59();
+	virtual void Function60();
+	virtual void Function61();
+	virtual void Function62();
+	virtual void Function63();
+	virtual void Function64();
+	virtual void Function65();
+	virtual void Function66();
+	virtual void SetHPZero();
+	virtual void Function68();
+	virtual void Function69();
+	virtual void PlayerHealth();
+	virtual void Function71();
+	virtual void Function72();
+	virtual void Function73();
+	virtual void Function74();
+	virtual void Function75();
+	virtual void Function76();
+	virtual void Function77();
+	virtual void Function78();
+	virtual void Function79();
+	virtual void Function80();
+	virtual void Function81();
+	virtual void Function82();
+	virtual void Function83();
+	virtual void Function84();
+	virtual void Function85();
+	virtual void Function86();
+	virtual void Function87();
+	virtual void Function88();
+	virtual void Function89();
+	virtual void Function90();
+	virtual void Function91();
+	virtual void Function92();
+	virtual void Function93();
+	virtual void Function94();
+	virtual void Function95();
+	virtual void Function96();
+	virtual void Function97();
+	virtual void Function98();
+	virtual void Function99();
+	virtual void Function100();
+	virtual void Function101();
+	virtual void Function102();
+	virtual void Function103();
+	virtual void Function104();
+	virtual void Function105();
+	virtual void Function106();
+	virtual void Function107();
+	virtual void Function108();
+	virtual void Function109();
+	virtual void KillMegaMan();
+	virtual void Function111();
+	virtual void Function112();
+	virtual void Function113();
+	virtual void Function114();
 }; //Size: 0x4824

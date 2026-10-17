@@ -2,9 +2,12 @@
 
 class APWatcher {
 public:
-	static APWatcher* instance;
 	void Main();
+	APWatcher();
+	static APWatcher* instance();
+	int* RBMFlag;
 private:
-
-
+	void UpdateRBMGUI(BYTE rbm_flag);
 };
+
+DWORD WINAPI MainLoop(LPVOID lpParam);
