@@ -36,7 +36,7 @@ bool InitializeHooks() {
 	});
 
 	Hook<void(void*), line()>::hook((void*)0x14021DDA0, [](auto original, void* instance) {
-		// aBossSelect block
+		// uGUIBossSelect block
 		// lmao at this one
 		// we just replace the callback to the normal one if it's invalid
 		// the animation still plays, but it reverts back if you press a button and doesn't go anywhere
