@@ -6,6 +6,7 @@ public:
 	APWatcher();
 	static APWatcher* instance();
 	int* RBMFlag;
+	unsigned long long* ChipsBought;
 private:
 	void UpdateRBMGUI(BYTE rbm_flag);
 };

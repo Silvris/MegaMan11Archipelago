@@ -187,6 +187,7 @@
   <ItemGroup>
     <ClInclude Include="include\APWatcher.h" />
     <ClInclude Include="include\DInput8.h" />
+    <ClInclude Include="include\enums.h" />
     <ClInclude Include="include\hooks.h" />
     <ClInclude Include="include\hook_util.h" />
     <ClInclude Include="include\log.h" />

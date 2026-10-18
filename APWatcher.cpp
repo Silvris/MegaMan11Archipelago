@@ -5,20 +5,29 @@
 #include "Archipelago.h"
 #include "hooks.h"
 #include "log.h"
+#include "types.h"
 
 #define SINGLETON_SAVEDATAEXT = 0x140C3F710;
 #define SINGLETON_MAINEXT = 0x140C3F8F0;
 
-static auto watcher = new APWatcher();
+
 static sSaveDataExt* SaveData = NULL;
 static sMainExt* MainExt = NULL;
 
 static short last_f1_state = 0;
+static short last_f2_state = 0;
+static bool energylink_state = false;
 
 APWatcher::APWatcher() {
 	this->RBMFlag = (int*)malloc(sizeof(int));
 	*(this->RBMFlag) = 0;
+	this->ChipsBought = (uint64_t*)malloc(sizeof(uint64_t) * 16);
+	for (int i = 0; i < 16; i++) {
+		this->ChipsBought[i] = 0;
+	}
 }
+
+static auto watcher = new APWatcher();
 
 void APWatcher::Main() {
 	short f1_state = GetKeyState(VK_F1);
@@ -32,6 +41,19 @@ void APWatcher::Main() {
 			}
 		}
 	}
+	short f2_state = GetKeyState(VK_F2);
+	if (f2_state != last_f2_state) {
+		last_f2_state = f2_state;
+		if (f2_state & 0x8000) {
+			// Key is pressed
+			energylink_state = !energylink_state;
+			ApplyEnergylinkStatus(energylink_state);
+			for (int i = 0; i < 16; i++) {
+				LogToFile("WATCHER", std::format("{0} {1}", this->ChipsBought[i], (long long)(this->ChipsBought + i)));
+			}
+		}
+	}
+
 };
 
 APWatcher* APWatcher::instance() {
