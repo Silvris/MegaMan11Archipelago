@@ -9,6 +9,8 @@ enum ItemID {
 	SmallGearRefresh = 5,
 	BigGearRefresh = 6,
 	ETank = 7,
+	MTank = 8,
+	WTank = 9,
 	SmallScrew = 12,
 	BigScrew = 13,
 };
