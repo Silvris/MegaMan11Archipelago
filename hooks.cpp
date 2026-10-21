@@ -93,6 +93,10 @@ bool InitializeHooks() {
 		instance->RushCoil = false;
 	});
 
+	Hook<void(sMainExt*), line()>::hook((void*)0x1404B88D0, [](auto original, sMainExt* instance) {
+		original(instance);
+	});
+
 	/*
 	Hook<void(int, int, int, int), line()>::hook((void*)0x140387270, [](auto original, int arg1, int arg2, int arg3, int arg4) {
 		LogToFile("HOOK", std::format("Sound Args {0} {1} {2} {3}", arg1, arg2, arg3, arg4));

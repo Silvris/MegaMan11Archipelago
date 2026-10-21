@@ -93,7 +93,7 @@ public:
 	float mDeltaTimeLimite; //0x0088
 	float mGlobalSpeed; //0x008C
 	char pad_0090[262400]; //0x0090
-	void* N000100EF; //0x40190
+	class sRender* mpRender; //0x40190
 	void* N000100F0; //0x40198
 	void* N000100F1; //0x401A0
 	void* N000100F2; //0x401A8
@@ -103,7 +103,9 @@ public:
 	char pad_402C8[32]; //0x402C8
 	class sPlayerManager* mpPlayerManager; //0x402E8
 	class sEnemyManager* mpEnemyManager; //0x402F0
-	char pad_402F8[520]; //0x402F8
+	char pad_402F8[24]; //0x402F8
+	class sStage* N0001200C; //0x40310
+	char pad_40318[488]; //0x40318
 
 	virtual void Function0();
 	virtual void Function1();
@@ -189,15 +191,27 @@ class SaveFile
 public:
 	uint64_t SaveHash; //0x0000
 	uint32_t GameTimer; //0x0008
-	uint32_t N00009EB5; //0x000C
+	uint32_t Difficulty; //0x000C
 	uint32_t ScrewTotal; //0x0010
 	uint32_t StageCompletion; //0x0014
 	uint32_t WilyStagesUnlocked; //0x0018
 	uint32_t WeaponTutorials; //0x001C
-	char pad_0020[412]; //0x0020
-	uint32_t N00009EEB; //0x01BC
+	char pad_0020[28]; //0x0020
+	uint32_t N00009EBB; //0x003C
+	uint32_t BlockManConsumables[8]; //0x0040
+	uint32_t AcidManConsumables[8]; //0x0060
+	uint32_t ImpactManConsumables[8]; //0x0080
+	uint32_t BounceManConsumables[8]; //0x00A0
+	uint32_t FuseManConsumables[8]; //0x00C0
+	uint32_t TundraManConsumables[8]; //0x00E0
+	uint32_t TorchManConsumables[8]; //0x0100
+	uint32_t BlastManConsumables[8]; //0x0120
+	uint32_t Wily1Consumables[8]; //0x0140
+	uint32_t Wily2Consumables[8]; //0x0160
+	uint32_t Wily3Consumables[8]; //0x0180
+	uint32_t Wily4Consumables[8]; //0x01A0
 	uint32_t Lives; //0x01C0
-	uint32_t N00009EEC; //0x01C4
+	char pad_01C4[4]; //0x01C4
 	uint32_t ETanks; //0x01C8
 	uint32_t N00009EED; //0x01CC
 	uint32_t MTank; //0x01D0
@@ -268,7 +282,8 @@ public:
 	class SaveFile SaveSlot7; //0x3090
 	class SaveFile SaveSlot8; //0x3488
 	class SaveFile CurrentSave; //0x3880
-	char pad_3C78[3484]; //0x3C78
+	uint32_t mCurrentSaveSlot; //0x3C78
+	char pad_3C7C[3480]; //0x3C7C
 
 	virtual void Function0();
 	virtual void Function1();
@@ -326,7 +341,10 @@ public:
 	uint32_t BlastEnergy; //0x0498
 	uint32_t CoilEnergy; //0x049C
 	uint32_t JetEnergy; //0x04A0
-	char pad_04A4[452]; //0x04A4
+	float GearCharge; //0x04A4
+	char pad_04A8[24]; //0x04A8
+	float OverheatRecharge; //0x04C0
+	char pad_04C4[420]; //0x04C4
 
 	virtual void Function0();
 	virtual void Function1();
@@ -488,3 +506,78 @@ public:
 	virtual void Function113();
 	virtual void Function114();
 }; //Size: 0x4824
+
+class uItem
+{
+public:
+	char pad_0008[40]; //0x0008
+	uint64_t mUnitGroup; //0x0030
+	char pad_0038[5032]; //0x0038
+	uint32_t mItemType; //0x13E0
+	uint32_t N00009E31; //0x13E4
+	uint32_t N00009DB2; //0x13E8
+	char pad_13EC[980]; //0x13EC
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x17C0
+
+class sItemManager
+{
+public:
+	char pad_0008[48]; //0x0008
+	uint32_t mItemMax; //0x0038
+	char pad_003C[524]; //0x003C
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x0248
+
+class sStage
+{
+public:
+	char pad_0008[48]; //0x0008
+	uint32_t State; //0x0038
+	char pad_003C[548]; //0x003C
+	uint32_t mWarpClearFlag; //0x0260
+	char pad_0264[12]; //0x0264
+	uint32_t mWarpClearEfcFlag; //0x0270
+	char pad_0274[2732]; //0x0274
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x0D20
+
+class sRender
+{
+public:
+	char pad_0000[176]; //0x0000
+	void* m_device; //0x00B0
+	char pad_00B8[8990192]; //0x00B8
+	void* mSwapChain; //0x892EA8
+	char pad_892EB0[2196]; //0x892EB0
+}; //Size: 0x893744

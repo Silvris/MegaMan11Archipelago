@@ -91,7 +91,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;lib/imgui;lib/imgui/backends</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -115,7 +115,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;lib/imgui;lib/imgui/backends</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -137,7 +137,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;lib/imgui;lib/imgui/backends</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -161,7 +161,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>lib/APCpp;lib/minhook/include;include;lib/imgui;lib/imgui/backends</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -178,7 +178,15 @@
     <ClCompile Include="APWatcher.cpp" />
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="dinput8_inject.cpp" />
+    <ClCompile Include="gui_main.cpp" />
     <ClCompile Include="hooks.cpp" />
+    <ClCompile Include="lib\imgui\backends\imgui_impl_dx11.cpp" />
+    <ClCompile Include="lib\imgui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="lib\imgui\imgui.cpp" />
+    <ClCompile Include="lib\imgui\imgui_demo.cpp" />
+    <ClCompile Include="lib\imgui\imgui_draw.cpp" />
+    <ClCompile Include="lib\imgui\imgui_tables.cpp" />
+    <ClCompile Include="lib\imgui\imgui_widgets.cpp" />
     <ClCompile Include="log.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -188,6 +196,7 @@
     <ClInclude Include="include\APWatcher.h" />
     <ClInclude Include="include\DInput8.h" />
     <ClInclude Include="include\enums.h" />
+    <ClInclude Include="include\gui.h" />
     <ClInclude Include="include\hooks.h" />
     <ClInclude Include="include\hook_util.h" />
     <ClInclude Include="include\log.h" />
@@ -195,6 +204,13 @@
     <ClInclude Include="include\stdafx.h" />
     <ClInclude Include="include\targetver.h" />
     <ClInclude Include="include\types.h" />
+    <ClInclude Include="lib\imgui\backends\imgui_impl_dx11.h" />
+    <ClInclude Include="lib\imgui\backends\imgui_impl_win32.h" />
+    <ClInclude Include="lib\imgui\imconfig.h" />
+    <ClInclude Include="lib\imgui\imgui.h" />
+    <ClInclude Include="lib\imgui\imstb_rectpack.h" />
+    <ClInclude Include="lib\imgui\imstb_textedit.h" />
+    <ClInclude Include="lib\imgui\imstb_truetype.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

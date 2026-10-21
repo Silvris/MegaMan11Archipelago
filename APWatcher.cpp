@@ -6,6 +6,7 @@
 #include "hooks.h"
 #include "log.h"
 #include "types.h"
+#include "gui.h"
 
 #define SINGLETON_SAVEDATAEXT = 0x140C3F710;
 #define SINGLETON_MAINEXT = 0x140C3F8F0;
@@ -74,6 +75,7 @@ DWORD WINAPI MainLoop(LPVOID lpParam) {
 	}
 	LogToFile("INIT", "Initiating Hooks.");
 	InitializeHooks();  // do it here, as we have to wait for the exe to be uncompressed
+	InitializeIMGUIHooks(MainExt->mpRender);
 	while (true) {
 		APWatcher::instance()->Main();
 	}
