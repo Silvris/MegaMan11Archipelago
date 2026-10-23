@@ -2,6 +2,7 @@
 #include "APWatcher.h"
 #include "imgui.h"
 #include <string>
+#include <format>
 
 static char hostname[128] = "localhost:38281";
 static char slotname[16] = "Player1";
@@ -16,6 +17,7 @@ void APGUIMenu() {
 	if (!ImGui::Begin("Archipelago Client", &show_window, window_flags)) {
 		ImGui::End();
 	}
+
 	std::string connection_status = "Not connected to Archipelago.";
 	ImGui::Text(connection_status.c_str());
 	ImGui::SameLine();
@@ -41,13 +43,19 @@ void APGUIMenu() {
 void ConnectMenu() {
 	if (ImGui::BeginPopupModal("Connect", NULL, ImGuiWindowFlags_AlwaysAutoResize)) {
 		ImGui::InputText("Host Name", hostname, IM_COUNTOF(hostname));
+		ImGui::InputText("Slot", slotname, IM_COUNTOF(slotname));
 		ImGui::SameLine();
 		ImGui::InputText("Team", team, IM_COUNTOF(team), ImGuiInputTextFlags_CharsDecimal);
-		ImGui::InputText("Slot", slotname, IM_COUNTOF(slotname));
 		ImGui::InputText("Password", password, IM_COUNTOF(password), ImGuiInputTextFlags_Password);
 		ImGui::Separator();
 		if (ImGui::Button("Connect?")) {
-			ImGui::CloseCurrentPopup();
+			std::string slot(slotname);
+			if (strlen(team) > 0) {
+				slot = std::format("{0}@Team{1}", slot, std::string(team));
+			}
+			if (APWatcher::instance()->ConnectToAP(hostname, slot.c_str(), password)) {
+				ImGui::CloseCurrentPopup();
+			}
 		}
 		ImGui::EndPopup();
 	}

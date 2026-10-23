@@ -93,12 +93,15 @@ public:
 	float mDeltaTimeLimite; //0x0088
 	float mGlobalSpeed; //0x008C
 	char pad_0090[262400]; //0x0090
-	class sRender* N000100EF; //0x40190
+	class sRender* mpRender; //0x40190
 	void* N000100F0; //0x40198
 	void* N000100F1; //0x401A0
 	void* N000100F2; //0x401A8
 	void* N000100F3; //0x401B0
-	char pad_401B8[264]; //0x401B8
+	char pad_401B8[72]; //0x401B8
+	class sMouse* mpMouse; //0x40200
+	class sKeyboard* mpKeyboard; //0x40208
+	char pad_40210[176]; //0x40210
 	class sGame* mpGame; //0x402C0
 	char pad_402C8[32]; //0x402C8
 	class sPlayerManager* mpPlayerManager; //0x402E8
@@ -698,3 +701,44 @@ public:
 	virtual void Function9();
 	virtual void Function10();
 }; //Size: 0x0230
+
+class sKeyboard
+{
+public:
+	char pad_0008[2600]; //0x0008
+	bool mActive; //0x0A30
+	char pad_0A31[119]; //0x0A31
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x0AA8
+
+class sMouse
+{
+public:
+	char pad_0008[160]; //0x0008
+	bool mVisible; //0x00A8
+	bool N0000A2C0; //0x00A9
+	bool mActive; //0x00AA
+	bool N0000A2C1; //0x00AB
+	char pad_00AC[52]; //0x00AC
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x00E0

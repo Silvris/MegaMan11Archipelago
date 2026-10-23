@@ -98,7 +98,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <ModuleDefinitionFile>dinput.def</ModuleDefinitionFile>
-      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;lib/APCpp/out/build/x64-Release/APCpp.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -122,7 +122,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <ModuleDefinitionFile>dinput.def</ModuleDefinitionFile>
-      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;lib/APCpp/out/build/x64-Release/APCpp.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -144,7 +144,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <ModuleDefinitionFile>dinput.def</ModuleDefinitionFile>
-      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;lib/APCpp/out/build/x64-Release/APCpp.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -168,7 +168,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <ModuleDefinitionFile>dinput.def</ModuleDefinitionFile>
-      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dinput8.lib;lib/minhook/lib/libMinHook.x64.lib;lib/APCpp/out/build/x64-Release/APCpp.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
@@ -201,6 +201,7 @@
     <ClInclude Include="include\hooks.h" />
     <ClInclude Include="include\hook_util.h" />
     <ClInclude Include="include\log.h" />
+    <ClInclude Include="include\mainext.hpp" />
     <ClInclude Include="include\mm11.hpp" />
     <ClInclude Include="include\stdafx.h" />
     <ClInclude Include="include\targetver.h" />

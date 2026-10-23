@@ -20,6 +20,8 @@ void Initialize() {
         oDirectInput8Create = (tDirectInput8Create)GetProcAddress(hMod, "DirectInput8Create");
     }
     LogToFile("INIT", std::format("dinput8 found at {0}.",  syspath));
+    LogToFile("INIT", "Loading APCpp.");
+    LoadLibraryA("APCpp.dll");
     LogToFile("INIT", "Initializing APWatcher.");
     DWORD thread;
     CreateThread(NULL, 0, MainLoop, 0, 0, &thread);

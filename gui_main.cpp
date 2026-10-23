@@ -6,6 +6,7 @@
 #include "imgui_impl_win32.h"
 #include "gui.h"
 #include "log.h"
+#include "mainext.hpp"
 #include <dxgi1_4.h>
 #include <d3d11.h>
 #include <wrl/client.h>
@@ -98,12 +99,12 @@ void InitializeIMGUID3D11(IDXGISwapChain1* swapchain) {
 	LogToFile("IMGUI", "ImGui DX11 initialized.");
 }
 
-void InitializeIMGUIHooks(sRender* render_singleton) {
+void InitializeIMGUIHooks(sRenderExt* render_singleton) {
 	while (render_singleton->mSwapChain == NULL) {
 
 	}
 	m_swap_chain = (IDXGISwapChain1*)render_singleton->mSwapChain;
-	const auto swap_chain_vft = *(void***)(render_singleton->mSwapChain);
+	const auto swap_chain_vft = *(void***)(m_swap_chain);
 	const auto present = swap_chain_vft[8]; // confirmed
 	const auto resize_buffers = swap_chain_vft[13];
 
@@ -140,6 +141,28 @@ void InitializeIMGUIHooks(sRender* render_singleton) {
 		}
 		return original(swapchain, buffer_count, w, h, format, flags);
 	});
+
+	/*Hook<void(sMouse*, void*), line()>::hook((void*)0x140403EB0, [](auto original, sMouse* instance, void* arg2) {
+		original(instance, arg2);
+		if (initializedImgui) {
+			ImGuiIO io = ImGui::GetIO();
+			sKeyboard* keyboard = MainExt->mpKeyboard;
+			if (keyboard != NULL) {
+				if (io.WantCaptureKeyboard) {
+					keyboard->mActive = false;
+					LogToFile("IMGUI", "Setting keyboard false.");
+				}
+				else {
+					keyboard->mActive = true;
+					LogToFile("IMGUI", "Setting keyboard true.");
+				}
+			}
+			if (io.WantCaptureMouse) {
+				LogToFile("IMGUI", "Setting mouse true.");
+				instance->mVisible = true;
+			}
+		}
+	});*/
 
 	MH_ApplyQueued();
 }

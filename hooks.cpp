@@ -38,9 +38,11 @@ void ApplyEnergylinkStatus(bool status) {
 bool InitializeHooks() {
 	MH_Initialize();
 
-	Hook<void(int, int, int), line()>::hook((void*)0x1400FC2D0, [](auto original, int arg1, int arg2, int arg3) {
-		LogToFile("HOOK", std::format("Weapon Grant Arguments: {0} {1} {2}", arg1, arg2, arg3));
+	Hook<void(int, int, int), line()>::hook((void*)0x1400FC2D0, [](auto original, int arg1, int arg2, int weapon) {
+		LogToFile("HOOK", std::format("Weapon Grant Arguments: {0} {1} {2}", arg1, arg2, weapon));
 		// don't call original because we want to see if anything breaks
+		int weapon_location = 0x101 + GUIRBM[weapon];
+		APWatcher::instance()->SendLocation(weapon_location);
 	});
 
 	Hook<void(void*), line()>::hook((void*)0x14025B510, [](auto original, void* arg1) {
@@ -50,7 +52,7 @@ bool InitializeHooks() {
 			IsDeathlinkOccurring = false;
 		}
 		else {
-			LogToFile("HOOK", "Send Deathlink here");
+			APWatcher::instance()->SendDeathlink("Mega Man was defeated.");
 		}
 	});
 
@@ -66,7 +68,7 @@ bool InitializeHooks() {
 		//LogToFile("HOOK", std::format("GUI Hook {0} {1}", *pointer, rbm));
 		if (*pointer == 5370927488) {
 			if (rbm >= 0) {
-				if (((1 << rbm) & 0xFF) == 0) { //TODO: swap in HasRBM check
+				if (!APWatcher::instance()->HasRobotMaster(rbm)) { //TODO: swap in HasRBM check
 					*pointer = 5370928544;
 				}
 			}
@@ -82,10 +84,10 @@ bool InitializeHooks() {
 	});
 
 	Hook<void(sPlayerManager*, int), line()>::hook((void*)0x1400FA3E0, [](auto original, sPlayerManager* instance, int gear_type) {
-		if (gear_type == 0) {
+		if (APWatcher::instance()->GearStatus(gear_type)) {
 			original(instance, gear_type);
 		}
-		LogToFile("HOOK", std::format("Gear {0}", gear_type));
+		//LogToFile("HOOK", std::format("Gear {0}", gear_type));
 	});
 
 	Hook<void(uPl000*), line()>::hook((void*)0x140248430, [](auto original, uPl000* instance) {
