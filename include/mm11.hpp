@@ -93,7 +93,7 @@ public:
 	float mDeltaTimeLimite; //0x0088
 	float mGlobalSpeed; //0x008C
 	char pad_0090[262400]; //0x0090
-	class sRender* mpRender; //0x40190
+	class sRender* N000100EF; //0x40190
 	void* N000100F0; //0x40198
 	void* N000100F1; //0x401A0
 	void* N000100F2; //0x401A8
@@ -577,7 +577,124 @@ class sRender
 public:
 	char pad_0000[176]; //0x0000
 	void* m_device; //0x00B0
-	char pad_00B8[8990192]; //0x00B8
-	void* mSwapChain; //0x892EA8
-	char pad_892EB0[2196]; //0x892EB0
-}; //Size: 0x893744
+}; //Size: 0x00B8
+
+class EnemyDamage
+{
+public:
+	float MegaBuster; //0x0000
+	float BlockDropper; //0x0004
+	float AcidBarrier; //0x0008
+	float PileDriver; //0x000C
+	float BounceBall; //0x0010
+	float ScrambleThunder; //0x0014
+	float TundraStorm; //0x0018
+	float BlazingTorch; //0x001C
+	float ChainBlast; //0x0020
+	float FinalBuster; //0x0024
+}; //Size: 0x0028
+
+class BossDamage
+{
+public:
+	int32_t BusterLv0; //0x0000
+	int32_t BusterLv1; //0x0004
+	int32_t BusterLv2; //0x0008
+	int32_t PowerShot1; //0x000C
+	int32_t PowerShot2; //0x0010
+	int32_t FinalBuster; //0x0014
+	int32_t Block; //0x0018
+	int32_t PowerBlock; //0x001C
+	int32_t AcidBarrier; //0x0020
+	int32_t AcidRain; //0x0024
+	int32_t AcidBuster; //0x0028
+	int32_t PowerAcidBarrier; //0x002C
+	int32_t PowerAcidRain; //0x0030
+	int32_t PowerAcidBuster; //0x0034
+	int32_t PileDash; //0x0038
+	int32_t PileBurst; //0x003C
+	int32_t PowerPileDash; //0x0040
+	int32_t PowerPileBurst; //0x0044
+	int32_t BounceBall; //0x0048
+	int32_t PowerBounceBall; //0x004C
+	int32_t ThunderShot; //0x0050
+	int32_t ThunderBulb; //0x0054
+	int32_t ThunderBurst; //0x0058
+	int32_t PowerThunderShot; //0x005C
+	int32_t PowerThunderBulb; //0x0060
+	int32_t PowerThunderBurst; //0x0064
+	int32_t TundraStorm; //0x0068
+	int32_t PowerTundraStorm; //0x006C
+	int32_t TorchRising; //0x0070
+	int32_t TorchShot; //0x0074
+	int32_t PowerTorchRising; //0x0078
+	int32_t PowerTorchShot; //0x007C
+	int32_t Blast1; //0x0080
+	int32_t Blast2; //0x0084
+	int32_t Blast3; //0x0088
+	int32_t Blast4; //0x008C
+	int32_t PowerBlast; //0x0090
+}; //Size: 0x0094
+
+class uEnemyBossParam
+{
+public:
+	uint16_t Version; //0x0008
+	char pad_000A[6]; //0x000A
+	uint32_t Health; //0x0010
+	float Scale; //0x0014
+	uint32_t ContactDamage; //0x0018
+	float HitboxWidth; //0x001C
+	float HitboxHeight; //0x0020
+	char pad_0024[12]; //0x0024
+	Vector3 HitboxOffset; //0x0030
+	char pad_003C[4]; //0x003C
+	float N0000A0AC; //0x0040
+	float N0000A061; //0x0044
+	uint32_t N0000A0AF; //0x0048
+	uint32_t N0000A062; //0x004C
+	Vector3 N0000A0B2; //0x0050
+	char pad_005C[4]; //0x005C
+	int32_t Judgement; //0x0060
+	float N0000A064; //0x0064
+	float N0000A0B8; //0x0068
+	bool N0000A065; //0x006C
+	char pad_006D[3]; //0x006D
+	float Gravity; //0x0070
+	uint32_t N0000A066; //0x0074
+	bool GravityToggle; //0x0078
+	bool WaitingOnPlayer; //0x0079
+	bool N0000A0D0; //0x007A
+	bool N0000A0CE; //0x007B
+	int32_t Size; //0x007C
+	int32_t ResistanceAttr; //0x0080
+	int32_t WeaknessAttr; //0x0084
+	int32_t EffectiveAttr; //0x0088
+	class EnemyDamage DamageEnemy; //0x008C
+	char pad_00B4[32]; //0x00B4
+	int32_t N0000A072; //0x00D4
+	int32_t Score; //0x00D8
+	uint32_t EnableShadow; //0x00DC
+	Vector3 ShadowPosOffset; //0x00E0
+	uint32_t N0000A074; //0x00EC
+	float ShadowAttenuation; //0x00F0
+	char pad_00F4[120]; //0x00F4
+	uint32_t N0000A084; //0x016C
+	char Name[8]; //0x0170
+	char Comment[8]; //0x0178
+	char pad_0180[16]; //0x0180
+	class BossDamage DamageBoss; //0x0190
+	char pad_0224[12]; //0x0224
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+	virtual void Function10();
+}; //Size: 0x0230

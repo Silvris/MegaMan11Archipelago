@@ -47,11 +47,7 @@ void APWatcher::Main() {
 		last_f2_state = f2_state;
 		if (f2_state & 0x8000) {
 			// Key is pressed
-			energylink_state = !energylink_state;
-			ApplyEnergylinkStatus(energylink_state);
-			for (int i = 0; i < 16; i++) {
-				LogToFile("WATCHER", std::format("{0} {1}", this->ChipsBought[i], (long long)(this->ChipsBought + i)));
-			}
+			show_window = !show_window;
 		}
 	}
 

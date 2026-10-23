@@ -24,7 +24,6 @@ static IDXGISwapChain1* m_swap_chain = nullptr;
 static bool initializedImgui = false;
 static HWND m_game_window = nullptr;
 static WNDPROC m_game_window_proc = nullptr;
-static bool show_window = true;
 static ID3D11RenderTargetView* renderTargetView = nullptr;
 
 void DeinitializeIMGUID3D11() {
@@ -119,7 +118,7 @@ void InitializeIMGUIHooks(sRender* render_singleton) {
 				ImGui_ImplDX11_NewFrame();
 				ImGui_ImplWin32_NewFrame();
 				ImGui::NewFrame();
-				ImGui::ShowDemoWindow();
+				APGUIMenu();
 				ImGui::Render();
 				m_device_context->OMSetRenderTargets(1, &renderTargetView, nullptr);
 				ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());

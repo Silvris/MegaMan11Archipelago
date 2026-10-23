@@ -93,8 +93,9 @@ bool InitializeHooks() {
 		instance->RushCoil = false;
 	});
 
-	Hook<void(sMainExt*), line()>::hook((void*)0x1404B88D0, [](auto original, sMainExt* instance) {
+	Hook<void(sEnemyManager*), line()>::hook((void*)0x1400E8AB0, [](auto original, sEnemyManager* instance) {
 		original(instance);
+		// Do enemy weakness here
 	});
 
 	/*
@@ -125,6 +126,11 @@ bool InitializeHooks() {
 
 	// Init Save
 	PatchBytes(0x1400CF3C4, { 0x01, 0x00, 0x00, 0x00 }); // Disable Rush Coil base
+
+	// Enable All Consumables
+	PatchBytes(0x1400F07A5, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove Normal consumables from Superhero
+	PatchBytes(0x1400F02D8, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove Casual consumables from Normal+
+	PatchBytes(0x1400F0641, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove boss rush consumable from Superhero
 
 
 	MH_ApplyQueued();

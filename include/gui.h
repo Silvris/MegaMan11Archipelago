@@ -1,5 +1,7 @@
 #pragma once
 #include "mm11.hpp"
 
-bool show_window;
+static bool show_window = true;
 void InitializeIMGUIHooks(sRender* render_singleton);
+
+void APGUIMenu();
