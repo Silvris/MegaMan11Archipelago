@@ -12,9 +12,16 @@ static char input[64] = "";
 
 void ConnectMenu();
 
+static bool show_window = true;
+
+void ToggleMenu() {
+	show_window = !show_window;
+}
+
 void APGUIMenu() {
 	ImGuiWindowFlags window_flags = 0;
-	if (!ImGui::Begin("Archipelago Client", &show_window, window_flags)) {
+	if (!show_window) return;
+	if (!ImGui::Begin("Archipelago Client", 0, window_flags)) {
 		ImGui::End();
 	}
 
@@ -53,9 +60,8 @@ void ConnectMenu() {
 			if (strlen(team) > 0) {
 				slot = std::format("{0}@Team{1}", slot, std::string(team));
 			}
-			if (APWatcher::instance()->ConnectToAP(hostname, slot.c_str(), password)) {
-				ImGui::CloseCurrentPopup();
-			}
+			APWatcher::instance()->ConnectToAP(hostname, slot.c_str(), password);
+			ImGui::CloseCurrentPopup();
 		}
 		ImGui::EndPopup();
 	}

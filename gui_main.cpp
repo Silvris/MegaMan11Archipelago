@@ -142,27 +142,26 @@ void InitializeIMGUIHooks(sRenderExt* render_singleton) {
 		return original(swapchain, buffer_count, w, h, format, flags);
 	});
 
-	/*Hook<void(sMouse*, void*), line()>::hook((void*)0x140403EB0, [](auto original, sMouse* instance, void* arg2) {
+	Hook<void(sMouse*, void*), line()>::hook((void*)0x140403EB0, [](auto original, sMouse* instance, void* arg2) {
 		original(instance, arg2);
 		if (initializedImgui) {
 			ImGuiIO io = ImGui::GetIO();
-			sKeyboard* keyboard = MainExt->mpKeyboard;
-			if (keyboard != NULL) {
+			sMainExt* MainExt = (sMainExt*)(*(long*)0x140C3F8F0);
+			if (MainExt->mpKeyboard != NULL) {
 				if (io.WantCaptureKeyboard) {
-					keyboard->mActive = false;
-					LogToFile("IMGUI", "Setting keyboard false.");
+					MainExt->mpKeyboard->mActive = false;
 				}
 				else {
-					keyboard->mActive = true;
-					LogToFile("IMGUI", "Setting keyboard true.");
+					MainExt->mpKeyboard->mActive = true;
 				}
 			}
 			if (io.WantCaptureMouse) {
-				LogToFile("IMGUI", "Setting mouse true.");
-				instance->mVisible = true;
+				//LogToFile("IMGUI", "Setting mouse true.");
+				//instance->mVisible = true;
+				//Doesn't work for some reason
 			}
 		}
-	});*/
+	});//*/
 
 	MH_ApplyQueued();
 }

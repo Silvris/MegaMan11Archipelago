@@ -303,7 +303,6 @@ public:
 class rPropParam
 {
 public:
-	char pad_0000[8]; //0x0000
 	uint32_t N00012278; //0x0008
 	char N00012310[60]; //0x000C
 	uint32_t N00012280; //0x0048
@@ -316,6 +315,17 @@ public:
 	char pad_0068[24]; //0x0068
 	void* mpEditObject; //0x0080
 	char pad_0088[8]; //0x0088
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
 }; //Size: 0x0090
 
 class cPlParamCommon
@@ -639,7 +649,7 @@ public:
 	int32_t PowerBlast; //0x0090
 }; //Size: 0x0094
 
-class uEnemyBossParam
+class cEnemyBossParam
 {
 public:
 	uint16_t Version; //0x0008
@@ -742,3 +752,30 @@ public:
 	virtual void Function8();
 	virtual void Function9();
 }; //Size: 0x00E0
+
+class uEnemy
+{
+public:
+	char pad_0000[11888]; //0x0000
+	class rPropParam* enemyParam; //0x2E70
+	char pad_2E78[296]; //0x2E78
+}; //Size: 0x2FA0
+
+class uGUIShop
+{
+public:
+	char pad_0008[19696]; //0x0008
+	bool ShopVisibleFlags[80]; //0x4CF8
+	char pad_4D48[520]; //0x4D48
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x4F50

@@ -2,8 +2,7 @@
 #include "mm11.hpp"
 
 
-static sSaveDataExt* SaveData = NULL;
-static sMainExt* MainExt = NULL;
+
 
 class sRenderExt //separating this out from normal sRender because we have to dig deep for the swapchain
 {

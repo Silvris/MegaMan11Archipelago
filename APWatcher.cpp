@@ -8,20 +8,40 @@
 #include "types.h"
 #include "gui.h"
 #include "mainext.hpp"
+#include "enums.h"
 
 int Weapons[9] = { 0, 1, 2, 8, 5, 4, 7, 3, 6 }; // Why?
-int Chips[22] = {0x20, -1, -1, 0x22, -1, -1, 0x31, 0x30, 0x2A, 0x2B, 0x2C, 0x26, 0x23, 0x21, 0x2D, 0x29, 0x27, 0x24, 0x28, 0x2E, 0x25, 0x2F};
+int Chips[26] = {-1, -1, -1, -1, 0x20, -1, -1, 0x22, -1, -1, 0x31, 0x30, 0x2A, 0x2B, 0x2C, 0x26, 0x23, 0x21, 0x2D, 0x29, 0x27, 0x24, 0x28, 0x2E, 0x25, 0x2F};
+std::vector<std::vector<int>> ConsumableRemap = {
+	{0x1006, 0x1008, 0x100B, 0x1001, 0x1002, 0x1007, 0x1003, 0x1004, 0x1009, 0x100A, 0x1005, 0x100C},
+	{0x2004, 0x2011, 0x2009, 0x2008, 0x2001, 0x2003, 0x2002, 0x200B, 0x200C, 0x200D, 0x2010, 0x200F, 0x200E, 0x2007, 0x2006, 0x2005, 0x200A, 0x2012},
+	{0x301B, 0x301A, 0x3015, 0x3011, 0x3014, 0x3002, 0x3003, 0x3007, 0x3017, 0x300C, 0x300F, 0x300D, 0x300E, 0x300A, 0x3009, 0x3001, 0x3008, 0x3010, 0x3013, 0x3012, 0x3019, 0x3004, 0x3005, 0x3006, 0x300B, 0x3016, 0x3018},
+	{0x4002, 0x4005, 0x4004, 0x4006, 0x4003, 0x400C, 0x4001, 0x4008, 0x400A, 0x4009, 0x400E, 0x4007, 0x400D, 0x400F},
+	{0x5004, 0x5003, 0x5009, 0x5001, 0x5002, 0x5006, 0x5007, 0x5005, 0x5008, 0x500A},
+	{0x6002, 0x600D, 0x600C, 0x600B, 0x6001, 0x6003, 0x6007, 0x6006, 0x6005, 0x6008, 0x6011, 0x6016, 0x6014, 0x6015, 0x6019, 0x6018, 0x6017, 0x6004, 0x600E, 0x600F, 0x6010, 0x600A, 0x6012, 0x6013, 0x6009},
+	{0x7009, 0x7007, 0x700D, 0x700E, 0x7010, 0x7012, 0x7004, 0x7005, 0x7006, 0x700C, 0x700F, 0x700B, 0x7013, 0x7014, 0x7001, 0x7002, 0x7003, 0x7008, 0x700A, 0x7011},
+	{0x800C, 0x8009, 0x800A, 0x8008, 0x800E, 0x800F, 0x8010, 0x8012, 0x8005, 0x8006, 0x8004, 0x8003, 0x8001, 0x8002, 0x8007, 0x800D, 0x8011, 0x800B},
+	{0x9003, 0x9002, 0x9004, 0x9008, 0x9007, 0x9006, 0x9001, 0x9005, 0x9009},
+	{0xA00B, 0xA00A, 0xA006, 0xA001, 0xA002, 0xA003, 0xA004, 0xA005, 0xA007, 0xA008, 0xA009, 0xA00C, 0xA00D},
+	{0xB001},
+	{0xC002, 0xC001},
+};
 
 static auto watcher = new APWatcher();
 static short last_f1_state = 0;
 static short last_f2_state = 0;
 static bool energylink_state = false;
 
+static sSaveDataExt* SaveData = NULL;
+static sMainExt* MainExt = NULL;
+
+static std::vector<int> LocationsChecked;
+
 APWatcher::APWatcher() {
 	this->RBMFlag = (int*)malloc(sizeof(int));
 	*(this->RBMFlag) = 0;
-	this->ChipsBought = (uint64_t*)malloc(sizeof(uint64_t) * 16);
-	for (int i = 0; i < 16; i++) {
+	this->ChipsBought = (uint64_t*)malloc(sizeof(uint64_t) * 26);
+	for (int i = 0; i < 26; i++) {
 		this->ChipsBought[i] = 0;
 	}
 }
@@ -47,42 +67,55 @@ void APWatcher::Main() {
 		last_f2_state = f2_state;
 		if (f2_state & 0x8000) {
 			// Key is pressed
-			show_window = !show_window;
+			ToggleMenu();
 		}
 	}
 
-	auto completed_stages = SaveData->CurrentSave.StageCompletion;
 	for (int i = 0; i < 11; i++) {
-		if (completed_stages & (1 << i)) {
-			this->SendLocation(i);
+		if (SaveData->CurrentSave.StageCompletion & (1 << i)) {
+			this->SendLocation(i+1);
 		}
 	}
 
-	if (completed_stages & (1 << 11)) {
+	if (SaveData->CurrentSave.StageCompletion & (1 << 11)) {
 		if (AP_IsInit())
 		AP_StoryComplete();
 	}
 
-	for (int i = 0; i < 16; i++) {
-		if (this->ChipsBought[i] & 1) {
-			this->SendLocation(i);
+	for (int i = 0; i < 26; i++) {
+		if (Chips[i] > 0) {
+			if (this->ChipsBought[i] & 1) {
+				this->SendLocation(Chips[i]);
+			}
 		}
 	}
+	if (MainExt->mpGame != NULL) {
+		int current_stage = MainExt->mpGame->mStageNo;
+		if (current_stage < ConsumableRemap.size()) {
+			for (int i = 0; i < ConsumableRemap[current_stage].size(); i++) {
 
+			}
+		}
+	}
 };
 
 APWatcher* APWatcher::instance() {
 	return watcher;
 }
 
-void APWatcher::UpdateRBMGUI(BYTE rbm_flag) {
-	*(this->RBMFlag) = rbm_flag;
+void APWatcher::UpdateRBMGUI() {
+	*(this->RBMFlag) = (0xFF ^ this->UnlockedRBMs);
+}
+
+bool APWatcher::HasClearedStage(int rbm) {
+	return SaveData->CurrentSave.StageCompletion & (1 << rbm);
 }
 
 void APWatcher::ResetItems() {
 	this->ChargeBuster = false;
 	this->DoubleGear = 0;
 	*(this->RBMFlag) = 0;
+	this->UnlockedRBMs = 0;
 	auto current = SaveData->CurrentSave;
 	current.Weapons2 = 1;
 	current.EnergyBalancer = 0;
@@ -124,13 +157,15 @@ void APWatcher::ReceiveItem(int item) {
 	if (item & 0x100) {
 		// Robot Master Stage
 		auto rbm = (item & 0xFF) - 1;
-		*(APWatcher::instance()->RBMFlag) |= (1 << rbm);
+		this->UnlockedRBMs |= (1 << rbm);
+		this->UpdateRBMGUI();
 		return;
 	}
 	if (item < 9) {
 		// Robot Master Weapon
 		auto weapon = Weapons[item];
 		SaveData->CurrentSave.Weapons2 |= (1 << weapon);
+		MainExt->mpPlayerManager->Weapons |= (1 << weapon);
 		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
 			MainExt->mpPlayerManager->mpPlayer->AvailableWeapons[item] = weapon;
 		}
@@ -140,128 +175,176 @@ void APWatcher::ReceiveItem(int item) {
 	if (SaveData->CurrentSave.TankCapacity) etank_max = 9;
 	switch (item) {
 		// Every remaining item is a special case
-	case 0x11:
+	case APItem::RushCoil:
 		// Rush Coil
-		SaveData->CurrentSave.Weapons2 |= (1 << 8);
+		SaveData->CurrentSave.Weapons2 |= (1 << 9);
+		MainExt->mpPlayerManager->Weapons |= (1 << 9);
 		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
 			MainExt->mpPlayerManager->mpPlayer->RushCoil = true;
 		}
 		break;
-	case 0x12:
+	case APItem::RushJet:
 		// Rush Jet
-		SaveData->CurrentSave.Weapons2 |= (1 << 9);
+		SaveData->CurrentSave.Weapons2 |= (1 << 10);
+		MainExt->mpPlayerManager->Weapons |= (1 << 10);
 		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
 			MainExt->mpPlayerManager->mpPlayer->RushJet = true;
 		}
 		break;
-	case 0x13:
+	case APItem::SpeedGear:
 		// Speed Gear
-		APWatcher::instance()->DoubleGear |= 1;
+		this->DoubleGear |= 1;
 		break;
-	case 0x14:
+	case APItem::PowerGear:
 		// Power Gear
-		APWatcher::instance()->DoubleGear |= 2;
+		this->DoubleGear |= 2;
 		break;
-	case 0x15:
+	case APItem::ChargeBuster:
 		// Charge Buster
 		this->ChargeBuster = true;
 		break;
-	case 0x20:
+	case APItem::OneUp:
 		// 1-Up
 		if (SaveData->CurrentSave.Lives < 9) {
 			SaveData->CurrentSave.Lives++;
 		}
 		break;
-	case 0x21:
+	case APItem::WeaponEnergy:
 		this->WeaponEnergyPool += 10;
 		break;
-	case 0x22:
+	case APItem::HealthEnergy:
 		this->HealthEnergyPool += 10;
 		break;
-	case 0x23:
+	case APItem::ETank:
 		if (SaveData->CurrentSave.ETanks < etank_max) {
 			SaveData->CurrentSave.ETanks++;
 		}
 		break;
-	case 0x24:
+	case APItem::WTank:
 		if (SaveData->CurrentSave.WTanks < etank_max) {
 			SaveData->CurrentSave.WTanks++;
 		}
 		break;
-	case 0x25:
+	case APItem::SmallBolt:
 		if (SaveData->CurrentSave.ScrewTotal < 99999999) {
 			SaveData->CurrentSave.ScrewTotal += 10;
 		}
 		break;
-	case 0x26:
+	case APItem::BigBolt:
 		if (SaveData->CurrentSave.ScrewTotal < 99999999) {
 			SaveData->CurrentSave.ScrewTotal += 100;
 		}
 		break;
-	case 0x30:
-		SaveData->CurrentSave.EnergyBalancer = 1;
+	default:
 		break;
-	case 0x31:
-		SaveData->CurrentSave.BalancerNeo = 1;
-		break;
-	case 0x32:
-		SaveData->CurrentSave.AutoCharge = 1;
-		break;
-	case 0x33:
-		SaveData->CurrentSave.BusterUp = 1;
-		break;
-	case 0x34:
-		SaveData->CurrentSave.PowerShield = 1;
-		break;
-	case 0x35:
-		SaveData->CurrentSave.SpikeShoes = 1;
-		break;
-	case 0x36:
-		SaveData->CurrentSave.ShockAbsorber = 1;
-		break;
-	case 0x37:
-		SaveData->CurrentSave.SpeedBoost = 1;
-		break;
-	case 0x38:
-		SaveData->CurrentSave.EnergyDispenser = 1;
-		break;
-	case 0x39:
-		SaveData->CurrentSave.Awakener = 1;
-		break;
-	case 0x3A:
-		SaveData->CurrentSave.ScrewsUp = 1;
-		break;
-	case 0x3B:
-		SaveData->CurrentSave.EnergyUp = 1;
-		break;
-	case 0x3C:
-		SaveData->CurrentSave.WeaponUp = 1;
-		break;
-	case 0x3D:
-		SaveData->CurrentSave.CoolingFan = 1;
-		break;
-	case 0x3E:
-		SaveData->CurrentSave.CoolingPlus = 1;
-		break;
-	case 0x3F:
-		SaveData->CurrentSave.MysteryChip = 1;
-		break;
-	case 0x40:
-		SaveData->CurrentSave.BuddyCallUp = 1;
-		break;
-	case 0x41:
-		SaveData->CurrentSave.TankCapacity = 1;
-		break;
+	}
+	this->ReceivedItems.push_back(item);
+}
+
+bool APWatcher::HasItem(int item_id) {
+	for (int i = 0; i < this->ReceivedItems.size(); i++) {
+		if (this->ReceivedItems[i] == item_id) return true;
+	}
+	return false;
+}
+
+void APWatcher::RefreshChips() {
+	for (int i = 0; i < this->ReceivedItems.size(); i++) {
+		switch (this->ReceivedItems[i]) {
+		case APItem::EnergyBalancer:
+			SaveData->CurrentSave.EnergyBalancer = 1;
+			break;
+		case APItem::EnergyBalancerNeo:
+			SaveData->CurrentSave.BalancerNeo = 1;
+			break;
+		case APItem::AutoCharge:
+			SaveData->CurrentSave.AutoCharge = 1;
+			break;
+		case APItem::BusterPlus:
+			SaveData->CurrentSave.BusterUp = 1;
+			break;
+		case APItem::PowerShield:
+			SaveData->CurrentSave.PowerShield = 1;
+			break;
+		case APItem::SpikeBoots:
+			SaveData->CurrentSave.SpikeShoes = 1;
+			break;
+		case APItem::ShockAbsorber:
+			SaveData->CurrentSave.ShockAbsorber = 1;
+			break;
+		case APItem::SpeedGearBooster:
+			SaveData->CurrentSave.SpeedBoost = 1;
+			break;
+		case APItem::EnergyDispenser:
+			SaveData->CurrentSave.EnergyDispenser = 1;
+			break;
+		case APItem::Awakener:
+			SaveData->CurrentSave.Awakener = 1;
+			break;
+		case APItem::ScrewsUp:
+			SaveData->CurrentSave.ScrewsUp = 1;
+			break;
+		case APItem::HealthUp:
+			SaveData->CurrentSave.EnergyUp = 1;
+			break;
+		case APItem::WeaponUp:
+			SaveData->CurrentSave.WeaponUp = 1;
+			break;
+		case APItem::CoolingFan:
+			SaveData->CurrentSave.CoolingFan = 1;
+			break;
+		case APItem::CoolingPlus:
+			SaveData->CurrentSave.CoolingPlus = 1;
+			break;
+		case APItem::Mystery:
+			SaveData->CurrentSave.MysteryChip = 1;
+			break;
+		case APItem::BuddyPlus:
+			SaveData->CurrentSave.BuddyCallUp = 1;
+			break;
+		case APItem::TankContainer:
+			SaveData->CurrentSave.TankCapacity = 1;
+			break;
+		default:
+			break;
+		}
+	}
+}
+
+bool APWatcher::HasShop(int shop_id) {
+	switch (shop_id) {
+	case ShopID::OneUp:
+		return this->HasItem(APItem::LivesSchem);
+	case ShopID::ETank:
+		return this->HasItem(APItem::ETankSchem);
+	case ShopID::MTank:
+		return this->HasItem(APItem::MTankSchem);
+	case ShopID::WTank:
+		return this->HasItem(APItem::WTankSchem);
+	case ShopID::PierceProtect:
+		return this->HasItem(APItem::PierceProtectSchem);
+	case ShopID::SuperGuard:
+		return this->HasItem(APItem::SuperGuardSchem);
+	case ShopID::EddieCall:
+		return this->HasItem(APItem::EddieCallSchem);
+	case ShopID::BeatCall:
+		return this->HasItem(APItem::BeatCallSchem);
+	default:
+		return false;
 	}
 }
 
 void APWatcher::SendLocation(int location) {
 	if (!AP_IsInit()) return;
+	for (int i = 0; i < LocationsChecked.size(); i++) {
+		if (LocationsChecked[i] == location) return;
+	}
 	AP_SendItem(location);
+	LocationsChecked.push_back(location);
 }
 
 bool APWatcher::HasRobotMaster(int rbm) {
-	return (bool)(*(this->RBMFlag) & (1 << rbm));
+	return (bool)(this->UnlockedRBMs & (1 << rbm));
 }
 
 bool APWatcher::HasChargeBuster() {
@@ -281,8 +364,10 @@ void APWatcher::SendDeathlink(const char* reason) {
 }
 
 void DeathlinkHandler(std::string source, std::string reason) {
+	LogToFile("Watcher", "Deathlink received.");
 	if (MainExt->mpPlayerManager->mpPlayer == NULL) {
 		// fall through if the player is not in a stage
+		LogToFile("Watcher", "Deathlink: Player not in stage.");
 		return;
 	}
 	IsDeathlinkOccurring = true;
@@ -302,12 +387,13 @@ void CollectHandler(int location) {
 }
 
 bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const char* password) {
+	if (AP_IsInit()) return false; // don't try to immediately reconnect without disconnecting first
 	AP_Init(hostname, "Mega Man 11", slotname, password);
 	AP_SetItemRecvCallback(ItemReceivedHandler);
 	AP_SetItemClearCallback(ItemClearedHandler);
 	AP_SetLocationCheckedCallback(CollectHandler);
-	AP_SetDeathLinkSupported(true);
 	AP_SetDeathLinkRecvCallback(DeathlinkHandler);
+	AP_SetDeathLinkSupported(true);
 	AP_Start();
 	return AP_IsInit();
 }
