@@ -103,6 +103,14 @@ APWatcher* APWatcher::instance() {
 	return watcher;
 }
 
+sSaveDataExt* APWatcher::GetSaveData() {
+	return SaveData;
+}
+
+sMainExt* APWatcher::GetMainExt() {
+	return MainExt;
+}
+
 void APWatcher::UpdateRBMGUI() {
 	*(this->RBMFlag) = (0xFF ^ this->UnlockedRBMs);
 }
@@ -384,6 +392,7 @@ void ItemClearedHandler() {
 
 void CollectHandler(int location) {
 	// we want to handle a couple of these
+	LocationsChecked.push_back(location); // always do this so we aren't sending duplicate locations on new connection
 }
 
 bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const char* password) {
@@ -395,7 +404,16 @@ bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const ch
 	AP_SetDeathLinkRecvCallback(DeathlinkHandler);
 	AP_SetDeathLinkSupported(true);
 	AP_Start();
+	this->host = hostname;
+	this->slot = slotname;
 	return AP_IsInit();
+}
+
+std::string APWatcher::GetAPConnection() {
+	if (!AP_IsInit()) {
+		return "Not connected to Archipelago.";
+	}
+	return std::string(std::format("Connected to {0} as {1}.", this->host, this->slot));
 }
 
 DWORD WINAPI MainLoop(LPVOID lpParam) {

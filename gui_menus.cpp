@@ -25,8 +25,7 @@ void APGUIMenu() {
 		ImGui::End();
 	}
 
-	std::string connection_status = "Not connected to Archipelago.";
-	ImGui::Text(connection_status.c_str());
+	ImGui::Text(APWatcher::instance()->GetAPConnection().c_str());
 	ImGui::SameLine();
 	if (ImGui::Button("Connect")) {
 		ImGui::OpenPopup("Connect");

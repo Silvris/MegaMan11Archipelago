@@ -44,12 +44,23 @@ void ApplyEnergylinkStatus(bool status) {
 bool InitializeHooks() {
 	MH_Initialize();
 
-	Hook<void(sSaveDataExt*, int, int), line()>::hook((void*)0x1400FC2D0, [](auto original, sSaveDataExt* arg1, int arg2, int weapon) {
+	Hook<void(int, int, int), line()>::hook((void*)0x1400FC2D0, [](auto original, int arg1, int arg2, int weapon) {
 		LogToFile("HOOK", std::format("Weapon Grant Arguments: {0} {1} {2}", arg1, arg2, weapon));
 		// don't call original because we want to see if anything breaks
 		int weapon_location = 0x100 + GUIRBM[weapon];
 		APWatcher::instance()->SendLocation(weapon_location);
 		// handle RJ/gifts here too since that's where it would be handled in vanilla
+		int completed_stages = APWatcher::GetSaveData()->CurrentSave.StageCompletion;
+		int num_completed = 0;
+		for (int i = 0; i < 8; i++) {
+			if (completed_stages & (1 << i)) {
+				num_completed++;
+			}
+		}
+		if (num_completed >= 2) APWatcher::instance()->SendLocation(0x32);
+		if (num_completed >= 4) APWatcher::instance()->SendLocation(0x33);
+		if (num_completed >= 6) APWatcher::instance()->SendLocation(0x34);
+		if (num_completed >= 8) APWatcher::instance()->SendLocation(0x35);
 
 	});
 
@@ -99,9 +110,8 @@ bool InitializeHooks() {
 	});
 
 	Hook<void(uPl000*), line()>::hook((void*)0x140248430, [](auto original, uPl000* instance) {
-		sSaveDataExt* SaveData = (sSaveDataExt*)(*(long*)0x140C3F710);
 		original(instance);
-		instance->RushCoil = (SaveData->CurrentSave.Weapons2 & 0x200);
+		instance->RushCoil = (bool)(APWatcher::GetSaveData()->CurrentSave.Weapons2 & 0x200);
 	});
 	
 	Hook<void(sEnemyManager*), line()>::hook((void*)0x1400E8AB0, [](auto original, sEnemyManager* instance) {

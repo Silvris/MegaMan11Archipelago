@@ -1,6 +1,8 @@
 #pragma once
 #include "stdafx.h"
 #include <vector>
+#include <string>
+#include "mm11.hpp"
 class APWatcher {
 public:
 	int* RBMFlag;
@@ -11,6 +13,7 @@ public:
 	void Main();
 	bool ConnectToAP(const char* host, const char* slot, const char* password);
 	bool Connected();
+	std::string GetAPConnection();
 	void ResetItems();
 	void ReceiveItem(int item);
 	void SendLocation(int location);
@@ -20,7 +23,8 @@ public:
 	void SendDeathlink(const char* reason);
 	bool HasShop(int shop_id);
 	static bool HasClearedStage(int rbm);
-
+	static sSaveDataExt* GetSaveData();
+	static sMainExt* GetMainExt();
 private:
 	void UpdateRBMGUI();
 	void RefreshChips();
@@ -30,7 +34,8 @@ private:
 	int DoubleGear = 0;
 	float HealthEnergyPool = 0.0;
 	float WeaponEnergyPool = 0.0;
-	char* host;
+	const char* host;
+	const char* slot;
 	std::vector<int> ReceivedItems;
 };
 
