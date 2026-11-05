@@ -1,3 +1,5 @@
+#include <string>
+#include <mutex>
 #include <vector>
 #include "mm11.hpp"
 #include "stdafx.h"
@@ -9,8 +11,11 @@
 #include "gui.h"
 #include "mainext.hpp"
 #include "enums.h"
+#include "bigint.h"
 
-int Weapons[9] = { 0, 1, 2, 8, 5, 4, 7, 3, 6 }; // Why?
+const long long EnergyLinkNum = 500000000;
+
+int Weapons[9] = { 0, 1, 2, 7, 5, 4, 8, 7, 3 }; // Why?
 int Chips[26] = {-1, -1, -1, -1, 0x20, -1, -1, 0x22, -1, -1, 0x31, 0x30, 0x2A, 0x2B, 0x2C, 0x26, 0x23, 0x21, 0x2D, 0x29, 0x27, 0x24, 0x28, 0x2E, 0x25, 0x2F};
 std::vector<std::vector<int>> ConsumableRemap = {
 	{0x1006, 0x1008, 0x100B, 0x1001, 0x1002, 0x1007, 0x1003, 0x1004, 0x1009, 0x100A, 0x1005, 0x100C},
@@ -36,10 +41,15 @@ static sSaveDataExt* SaveData = NULL;
 static sMainExt* MainExt = NULL;
 
 static std::vector<int> LocationsChecked;
+static BigInt::bigint EnergylinkLastKnown = 0;
+static int EnergylinkIterationCount = 0;
+static std::mutex EnergylinkAccess;
+static void* EnergyLinkValue = malloc(256);
+AP_GetServerDataRequest request;
 
 APWatcher::APWatcher() {
 	this->RBMFlag = (int*)malloc(sizeof(int));
-	*(this->RBMFlag) = 0;
+	*(this->RBMFlag) = 0xFF;
 	this->ChipsBought = (uint64_t*)malloc(sizeof(uint64_t) * 26);
 	for (int i = 0; i < 26; i++) {
 		this->ChipsBought[i] = 0;
@@ -56,10 +66,7 @@ void APWatcher::Main() {
 		last_f1_state = f1_state;
 		if (f1_state & 0x8000) {
 			// Key is pressed
-			auto Player = MainExt->mpPlayerManager->mpPlayer;
-			if (Player != NULL) {
-				Player->KillMegaMan();
-			}
+			ToggleMenu();
 		}
 	}
 	short f2_state = GetKeyState(VK_F2);
@@ -67,7 +74,7 @@ void APWatcher::Main() {
 		last_f2_state = f2_state;
 		if (f2_state & 0x8000) {
 			// Key is pressed
-			ToggleMenu();
+			//ToggleMenu();
 		}
 	}
 
@@ -92,8 +99,79 @@ void APWatcher::Main() {
 	if (MainExt->mpGame != NULL) {
 		int current_stage = MainExt->mpGame->mStageNo;
 		if (current_stage < ConsumableRemap.size()) {
+			int consumables = 0;
+			switch (current_stage) {
+			case 0:
+				consumables = SaveData->CurrentSave.BlockManConsumables[0];
+				break;
+			case 1:
+				consumables = SaveData->CurrentSave.AcidManConsumables[0];
+				break;
+			case 2:
+				consumables = SaveData->CurrentSave.ImpactManConsumables[0];
+				break;
+			case 3:
+				consumables = SaveData->CurrentSave.BounceManConsumables[0];
+				break;
+			case 4:
+				consumables = SaveData->CurrentSave.FuseManConsumables[0];
+				break;
+			case 5:
+				consumables = SaveData->CurrentSave.TundraManConsumables[0];
+				break;
+			case 6:
+				consumables = SaveData->CurrentSave.TorchManConsumables[0];
+				break;
+			case 7:
+				consumables = SaveData->CurrentSave.BlastManConsumables[0];
+				break;
+			case 8:
+				consumables = SaveData->CurrentSave.Wily1Consumables[0];
+				break;
+			case 9:
+				consumables = SaveData->CurrentSave.Wily2Consumables[0];
+				break;
+			case 10:
+				consumables = SaveData->CurrentSave.Wily3Consumables[0];
+				break;
+			case 11:
+				consumables = SaveData->CurrentSave.Wily4Consumables[0];
+				break;
+			default:
+				break;
+			}
+			LogToFile("WATCHER", std::format("Consumables: {0} {1}", current_stage, consumables));
 			for (int i = 0; i < ConsumableRemap[current_stage].size(); i++) {
+				if ((1 << i) & consumables) {
+					APWatcher::instance()->SendLocation(ConsumableRemap[current_stage][i]);
+				}
+			}
+		}
+	}
 
+	if (AP_IsInit()) {
+		if (AP_IsMessagePending()) {
+			PushMessage(AP_GetLatestMessage());
+			AP_ClearLatestMessage();
+		}
+
+		if (this->EnergylinkEnabled) {
+			std::unique_lock<std::mutex> lock(EnergylinkAccess, std::defer_lock);
+			if (lock.try_lock()) {
+				if (request.status == AP_RequestStatus::Done) {
+					LogToFile("WATCHER", std::format("{0}" , *((int*)request.value)));
+					EnergylinkLastKnown = BigInt::bigint(*((int*)request.value));
+				}
+				else if (EnergylinkIterationCount == 2000) {
+					EnergylinkIterationCount = 0;
+					request.key = "EnergyLink0";
+					request.value = EnergyLinkValue;
+					request.type = AP_DataType::Int;
+					AP_GetServerData(&request);
+				}
+				else {
+					EnergylinkIterationCount++;
+				}
 			}
 		}
 	}
@@ -175,7 +253,7 @@ void APWatcher::ReceiveItem(int item) {
 		SaveData->CurrentSave.Weapons2 |= (1 << weapon);
 		MainExt->mpPlayerManager->Weapons |= (1 << weapon);
 		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
-			MainExt->mpPlayerManager->mpPlayer->AvailableWeapons[item] = weapon;
+			MainExt->mpPlayerManager->mpPlayer->AvailableWeapons[weapon] = weapon;
 		}
 		return;
 	}
@@ -371,15 +449,41 @@ void APWatcher::SendDeathlink(const char* reason) {
 	AP_DeathLinkSend(std::string(reason));
 }
 
+void APWatcher::SendEnergylink(long long num) {
+	if (!AP_IsInit()) return;
+	std::unique_lock<std::mutex> lock(EnergylinkAccess);
+	AP_SetServerDataRequest request;
+	AP_DataStorageOperation main_op;
+	main_op.operation = "add";
+	main_op.value = &num;
+	request.key = "EnergyLink0";
+	request.operations.emplace_back(main_op);
+	request.default_value = 0;
+	request.type = AP_DataType::Int;
+	AP_SetServerData(&request);
+}
+
+int APWatcher::DrainEnergylink(int num, long long price_per_num) {
+	auto num_possible = EnergylinkLastKnown / price_per_num;
+	if (num_possible < num) {
+		num = (int)num_possible;
+	}
+	if (num > 0) {
+		this->SendEnergylink(-(num * price_per_num));
+	}
+	return num;
+}
+
 void DeathlinkHandler(std::string source, std::string reason) {
-	LogToFile("Watcher", "Deathlink received.");
+	LogToFile("WATCHER", "Deathlink received.");
 	if (MainExt->mpPlayerManager->mpPlayer == NULL) {
 		// fall through if the player is not in a stage
-		LogToFile("Watcher", "Deathlink: Player not in stage.");
+		LogToFile("WATCHER", "Deathlink: Player not in stage.");
 		return;
 	}
 	IsDeathlinkOccurring = true;
 	MainExt->mpPlayerManager->mpPlayer->KillMegaMan();
+	PushSimpleMessage("Deathlink from " + source + ": " + reason);
 }
 
 void ItemReceivedHandler(int item, bool notify) {
@@ -395,6 +499,75 @@ void CollectHandler(int location) {
 	LocationsChecked.push_back(location); // always do this so we aren't sending duplicate locations on new connection
 }
 
+void EnergylinkSet(int energylink) {
+	std::unique_lock<std::mutex> lock(EnergylinkAccess);
+	APWatcher::instance()->EnergylinkEnabled = (bool)energylink;
+	AP_SetServerDataRequest request;
+	AP_DataStorageOperation noop;
+	const std::string zero = "0";
+	request.default_value = (void*)&zero;
+	request.key = "EnergyLink0";
+	noop.operation = "add";
+	noop.value = (void*)&zero;
+	request.operations.emplace_back(noop);
+	request.type = AP_DataType::Int;
+	AP_SetServerData(&request);
+	ApplyEnergylinkStatus((bool)energylink);
+}
+
+void ConsumablesSet(int consumables) {
+	// possible values are 0 1 2, so we can just safely bool it
+	APWatcher::instance()->ConsumableChecks = (bool)consumables;
+}
+
+void BlockManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em800, weakness);
+}
+
+void AcidManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em801, weakness);
+}
+
+void ImpactManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em802, weakness);
+}
+
+void BounceManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em803, weakness);
+}
+
+void FuseManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em804, weakness);
+}
+
+void TundraManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em805, weakness);
+}
+
+void TorchManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em806, weakness);
+}
+
+void BlastManWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em807, weakness);
+}
+
+void YellowDevilWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em900, weakness);
+}
+
+void MawverneWeakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em901, weakness);
+}
+
+void Wily1Weakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em903, weakness);
+}
+
+void Wily2Weakness(std::map<int, int> weakness) {
+	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em904, weakness);
+}
+
 bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const char* password) {
 	if (AP_IsInit()) return false; // don't try to immediately reconnect without disconnecting first
 	AP_Init(hostname, "Mega Man 11", slotname, password);
@@ -403,9 +576,24 @@ bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const ch
 	AP_SetLocationCheckedCallback(CollectHandler);
 	AP_SetDeathLinkRecvCallback(DeathlinkHandler);
 	AP_SetDeathLinkSupported(true);
+	AP_RegisterSlotDataIntCallback("energy_link", &EnergylinkSet);
+	AP_RegisterSlotDataIntCallback("consumables", &ConsumablesSet);
+	AP_RegisterSlotDataMapIntIntCallback("BlockManWeakness", &BlockManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("AcidManWeakness", &AcidManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("ImpactManWeakness", &ImpactManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("BounceManWeakness", &BounceManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("FuseManWeakness", &FuseManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("TundraManWeakness", &TundraManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("TorchManWeakness", &TorchManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("BlastManWeakness", &BlastManWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("YellowDevilWeakness", &YellowDevilWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("MawverneWeakness", &MawverneWeakness);
+	AP_RegisterSlotDataMapIntIntCallback("WilyMachine1Weakness", &Wily1Weakness);
+	AP_RegisterSlotDataMapIntIntCallback("WilyMachine2Weakness", &Wily2Weakness);
+
 	AP_Start();
-	this->host = hostname;
-	this->slot = slotname;
+	this->host = std::string(hostname);
+	this->slot = std::string(slotname);
 	return AP_IsInit();
 }
 

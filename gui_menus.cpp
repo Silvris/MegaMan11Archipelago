@@ -1,6 +1,8 @@
 #include "gui.h"
 #include "APWatcher.h"
 #include "imgui.h"
+#include "Archipelago.h"
+#include "enums.h"
 #include <string>
 #include <format>
 
@@ -10,12 +12,48 @@ static char team[16] = "";
 static char password[16] = "";
 static char input[64] = "";
 
+static std::vector<std::vector<std::pair<std::string, ImVec4>>> Messages;
+
 void ConnectMenu();
 
 static bool show_window = true;
+const long long BaseEnergylinkPrice = 250000000;
 
 void ToggleMenu() {
 	show_window = !show_window;
+}
+
+void PushMessage(AP_Message* message) {
+	std::vector<std::pair<std::string, ImVec4>> out;
+	switch (message->type) {
+		/* right now it's not worth it to do this without more detailed control on APCpp
+	case AP_MessageType::ItemSend:
+		auto item_send = (AP_ItemSendMessage*)message;
+		ImVec4 send_color(0.98, 0.98, 0.824, 1);
+		if (item_send->sendPlayer == APWatcher::instance()->slot) {
+			send_color = ImVec4(.933, 0, .933, 1);
+		}
+		out.push_back(std::make_pair(item_send->sendPlayer, send_color));
+		out.push_back(std::make_pair(" sent ", ImVec4(1, 1, 1, 1)));
+		out.push_back()
+		*/
+	case AP_MessageType::Countdown:
+		out.push_back(std::make_pair(message->text + "!", ImVec4(1, 1, 1, 1)));
+		break;
+	default:
+		out.push_back(std::make_pair(message->text, ImVec4(1, 1, 1, 1)));
+	}
+	Messages.push_back(out);
+}
+
+void PushSimpleMessage(std::string message) {
+	std::vector<std::pair<std::string, ImVec4>> out;
+	out.push_back(std::make_pair(message, ImVec4(1, 1, 1, 1)));
+	Messages.push_back(out);
+}
+
+void ClearMessages() {
+	Messages.clear();
 }
 
 void APGUIMenu() {
@@ -24,25 +62,206 @@ void APGUIMenu() {
 	if (!ImGui::Begin("Archipelago Client", 0, window_flags)) {
 		ImGui::End();
 	}
+	ImGui::BeginTabBar("Archipelago", ImGuiTabBarFlags_NoCloseWithMiddleMouseButton);
 
-	ImGui::Text(APWatcher::instance()->GetAPConnection().c_str());
-	ImGui::SameLine();
-	if (ImGui::Button("Connect")) {
-		ImGui::OpenPopup("Connect");
+	if (ImGui::BeginTabItem("Server")) {
+		ImGui::Text(APWatcher::instance()->GetAPConnection().c_str());
+		ImGui::SameLine();
+		if (!APWatcher::instance()->Connected()) {
+			if (ImGui::Button("Connect")) {
+				ImGui::OpenPopup("Connect");
+			}
+			ConnectMenu();
+		}
+		ImGui::Separator();
+		auto size = ImGui::GetWindowSize();
+		ImGui::BeginChild("ScrollRegion", ImVec2(size.x - 25, size.y - 55), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders, 0);
+		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
+		for (int i = 0; i < Messages.size(); i++) {
+			auto message = Messages[i];
+			for (int j = 0; j < message.size(); j++) {
+				ImGui::TextColored(message[j].second, message[j].first.c_str());
+				if (j < message.size() - 1) {
+					ImGui::SameLine();
+				}
+			}
+		}
+		ImGui::PopStyleVar();
+		ImGui::EndChild();
+		ImGui::Text("Input:");
+		ImGui::SameLine();
+		ImGui::PushItemWidth((size.x / 4) * 3);
+		ImGui::InputText("##", input, IM_COUNTOF(input));
+		ImGui::PopItemWidth();
+		ImGui::EndTabItem();
 	}
-	ConnectMenu();
-	ImGui::Separator();
-	auto size = ImGui::GetWindowSize();
-	ImGui::BeginChild("ScrollRegion", ImVec2(size.x-25, size.y-55), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders, 0);
-	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
-	ImGui::TextColored(ImVec4(1, 0, 0, 1), "Test Message.");
-	ImGui::PopStyleVar();
-	ImGui::EndChild();
-	ImGui::Text("Input:");
-	ImGui::SameLine();
-	ImGui::PushItemWidth((size.x / 4) * 3);
-	ImGui::InputTextMultiline("##", input, IM_COUNTOF(input));
-	ImGui::PopItemWidth();
+
+	if (APWatcher::instance()->EnergylinkEnabled) {
+		if (ImGui::BeginTabItem("EnergyLink")) {
+			if (ImGui::Button("Health")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto player = playerManager->mpPlayer;
+					if (player != NULL) {
+						auto missing = 56.0 - player->mHp;
+						auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice * 2);
+						player->mHp += recover;
+					}
+				}
+			}
+			if (ImGui::Button("Block Dropper")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->BlockEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->BlockEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Acid Barrier")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->AcidEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->AcidEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Chain Blast")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->BlastEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->BlastEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Scramble Thunder")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->FuseEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->FuseEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Bounce Ball")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->BounceEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->BounceEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Blazing Torch")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->TorchEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->TorchEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Pile Driver")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->ImpactEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->ImpactEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Tundra Storm")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->TundraEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->TundraEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Rush Coil/Jet")) {
+				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
+				if (playerManager != NULL) {
+					auto missing = 56.0 - playerManager->CoilEnergy;
+					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
+					playerManager->CoilEnergy += recover;
+					playerManager->JetEnergy += recover;
+				}
+			}
+			if (ImGui::Button("Extra Life")) {
+				auto savedata = APWatcher::GetSaveData();
+				if (savedata->CurrentSave.Lives < 9) {
+					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
+					if (recover >= 1) {
+						savedata->CurrentSave.Lives++;
+					}
+				}
+			}
+			if (ImGui::Button("E-Tank")) {
+				auto savedata = APWatcher::GetSaveData();
+				int max_tank = 6;
+				if (savedata->CurrentSave.TankCapacity > 0) {
+					max_tank = 9;
+				}
+				if (savedata->CurrentSave.ETanks < max_tank) {
+					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
+					if (recover >= 1) {
+						savedata->CurrentSave.ETanks++;
+					}
+				}
+			}
+			if (ImGui::Button("W-Tank")) {
+				auto savedata = APWatcher::GetSaveData();
+				int max_tank = 6;
+				if (savedata->CurrentSave.TankCapacity > 0) {
+					max_tank = 9;
+				}
+				if (savedata->CurrentSave.WTanks < max_tank) {
+					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
+					if (recover >= 1) {
+						savedata->CurrentSave.WTanks++;
+					}
+				}
+			}
+			if (ImGui::Button("M-Tank")) {
+				auto savedata = APWatcher::GetSaveData();
+				if (savedata->CurrentSave.MTank == 0) {
+					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
+					if (recover >= 1) {
+						savedata->CurrentSave.MTank++;
+					}
+				}
+			}
+			ImGui::EndTabItem();
+		}
+	}
+#if DEBUG
+	if (ImGui::BeginTabItem("Debug")) {
+		if (ImGui::Button("Unlock All RBM")) {
+			APWatcher::instance()->ReceiveItem(APItem::BlockMan);
+			APWatcher::instance()->ReceiveItem(APItem::AcidMan);
+			APWatcher::instance()->ReceiveItem(APItem::ImpactMan);
+			APWatcher::instance()->ReceiveItem(APItem::BounceMan);
+			APWatcher::instance()->ReceiveItem(APItem::FuseMan);
+			APWatcher::instance()->ReceiveItem(APItem::TundraMan);
+			APWatcher::instance()->ReceiveItem(APItem::TorchMan);
+			APWatcher::instance()->ReceiveItem(APItem::BlastMan);
+		}
+		if (ImGui::Button("Unlock All Weapon")) {
+			APWatcher::instance()->ReceiveItem(APItem::BlockDropper);
+			APWatcher::instance()->ReceiveItem(APItem::AcidBarrier);
+			APWatcher::instance()->ReceiveItem(APItem::PileDriver);
+			APWatcher::instance()->ReceiveItem(APItem::BounceBall);
+			APWatcher::instance()->ReceiveItem(APItem::ScrambleThunder);
+			APWatcher::instance()->ReceiveItem(APItem::TundraStorm);
+			APWatcher::instance()->ReceiveItem(APItem::BlazingTorch);
+			APWatcher::instance()->ReceiveItem(APItem::ChainBlast);
+		}
+		if (ImGui::Button("Kill Mega Man")) {
+			auto Player = APWatcher::GetMainExt()->mpPlayerManager->mpPlayer;
+			if (Player != NULL) {
+				Player->KillMegaMan();
+			}
+		}
+		ImGui::EndTabItem();
+	}
+#endif
+
+	ImGui::EndTabBar();
 	ImGui::End();
 }
 

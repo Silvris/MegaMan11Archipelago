@@ -12,7 +12,7 @@
 
 int GUIRBM[9] = {0, 1, 7, 5, -1, 3, 4, 2, 6};
 unsigned int ItemHandlingPtrs[15] = {0x2418AB, 0x2418E8, 0x2418F3, 0x2418FE, 0x24197E, 0x2419FE, 0x241AC2, 0x241B82, 0x241BA9, 0x241BD1, 0x241BF9, 0x241D73, 0x241C94, 0x241CED, 0x2418F3};
-unsigned long long EnergylinkRates[14] = {};
+unsigned long long EnergylinkRates[14] = { 14000000000, 1000000000, 5000000000, 500000000, 2500000000, 250000000, 1250000000, 14000000000, 14000000000, 14000000000, 0, 0, 100000, 1000000};
 
 void PatchBytes(uintptr_t address, const std::vector<BYTE>& bytes) {
 	DWORD oldProt = 0;
@@ -39,6 +39,67 @@ void ApplyEnergylinkStatus(bool status) {
 		}
 	}
 	VirtualProtect((void*)jmp_table, sizeof(int) * 15, oldProt, &oldProt);
+}
+
+void SetDamage(EnemyID id, cEnemyBossParam* param) {
+	if (!APWatcher::instance()->AdjustedDamage.contains((int)id)) {
+		return;
+	}
+	auto damage = APWatcher::instance()->AdjustedDamage[(int)id];
+	if (id >= EnemyID::em800) {
+		// Damage is passed in DamageBoss format
+		param->DamageBoss.BusterLv0 = damage[0];
+		param->DamageBoss.BusterLv1 = damage[1];
+		param->DamageBoss.BusterLv2 = damage[2];
+		param->DamageBoss.PowerShot1 = damage[3];
+		param->DamageBoss.PowerShot2 = damage[4];
+		param->DamageBoss.FinalBuster = damage[5];
+		param->DamageBoss.Block = damage[6];
+		param->DamageBoss.PowerBlock = damage[7];
+		param->DamageBoss.AcidBarrier = damage[8];
+		param->DamageBoss.AcidRain = damage[9];
+		param->DamageBoss.AcidBuster = damage[10];
+		param->DamageBoss.PowerAcidBarrier = damage[11];
+		param->DamageBoss.PowerAcidRain = damage[12];
+		param->DamageBoss.PowerAcidBuster = damage[13];
+		param->DamageBoss.PileDash = damage[14];
+		param->DamageBoss.PileBurst = damage[15];
+		param->DamageBoss.PowerPileDash = damage[16];
+		param->DamageBoss.PowerPileBurst = damage[17];
+		param->DamageBoss.BounceBall = damage[18];
+		param->DamageBoss.PowerBounceBall = damage[19];
+		param->DamageBoss.ThunderShot = damage[20];
+		param->DamageBoss.ThunderBulb = damage[21];
+		param->DamageBoss.ThunderBurst = damage[22];
+		param->DamageBoss.PowerThunderShot = damage[23];
+		param->DamageBoss.PowerThunderBulb = damage[24];
+		param->DamageBoss.PowerThunderBurst = damage[25];
+		param->DamageBoss.TundraStorm = damage[26];
+		param->DamageBoss.PowerTundraStorm = damage[27];
+		param->DamageBoss.TorchRising = damage[28];
+		param->DamageBoss.TorchShot = damage[29];
+		param->DamageBoss.PowerTorchRising = damage[30];
+		param->DamageBoss.PowerTorchShot = damage[31];
+		param->DamageBoss.Blast1 = damage[32];
+		param->DamageBoss.Blast2 = damage[33];
+		param->DamageBoss.Blast3 = damage[34];
+		param->DamageBoss.Blast4 = damage[35];
+		param->DamageBoss.PowerBlast = damage[36];
+	}
+	else {
+		// We use the enemy struct
+		param->DamageEnemy.MegaBuster = damage[0];
+		param->DamageEnemy.BlockDropper = damage[1];
+		param->DamageEnemy.AcidBarrier = damage[2];
+		param->DamageEnemy.PileDriver = damage[3];
+		param->DamageEnemy.BounceBall = damage[4];
+		param->DamageEnemy.ScrambleThunder = damage[5];
+		param->DamageEnemy.TundraStorm = damage[6];
+		param->DamageEnemy.BlazingTorch = damage[7];
+		param->DamageEnemy.ChainBlast = damage[8];
+		param->DamageEnemy.FinalBuster = damage[9];
+
+	}
 }
 
 bool InitializeHooks() {
@@ -100,6 +161,7 @@ bool InitializeHooks() {
 		//very weird, they call a stubbed function here?
 		//maybe it was meant to be a callback that just never got finished
 		LogToFile("HOOK", std::format("EnergyLink: {0}", item_type));
+		APWatcher::instance()->SendEnergylink(EnergylinkRates[item_type]);
 	});
 
 	Hook<void(sPlayerManager*, int), line()>::hook((void*)0x1400FA3E0, [](auto original, sPlayerManager* instance, int gear_type) {
@@ -117,6 +179,9 @@ bool InitializeHooks() {
 	Hook<void(sEnemyManager*), line()>::hook((void*)0x1400E8AB0, [](auto original, sEnemyManager* instance) {
 		// do enemy weakness here
 		original(instance);
+		for (int i = 0; i < instance->mArrayEmParam.mLength; i++) {
+			SetDamage((EnemyID)i, (cEnemyBossParam*)(*(instance->mArrayEmParam.mArray))[i]->mpEditObject);
+		}
 	});
 
 	Hook<void(uEnemy*), line()>::hook((void*)0x1401F80B0, [](auto original, uEnemy* instance) {
@@ -127,7 +192,12 @@ bool InitializeHooks() {
 			if (vftable == 0x1409F4168) {
 				// We can't catch any of the variants through the main table, so we have to set them here
 				// Block Man P2
+				SetDamage(EnemyID::em800, (cEnemyBossParam*)instance->enemyParam->mpEditObject);
 			}
+			if (vftable == 0x1409FE378) {
+				SetDamage(EnemyID::em900, (cEnemyBossParam*)instance->enemyParam->mpEditObject);
+			}
+			// Not doing em903, missiles should prob die to everything
 		}
 	});
 
@@ -135,11 +205,11 @@ bool InitializeHooks() {
 	Hook<void(int, int, int, int), line()>::hook((void*)0x140387270, [](auto original, int arg1, int arg2, int arg3, int arg4) {
 		LogToFile("HOOK", std::format("Sound Args {0} {1} {2} {3}", arg1, arg2, arg3, arg4));
 		original(arg1, arg2, arg3, arg4);
-		});*/
+		});//*/
 
 	Hook<bool(), line()>::hook((void*)0x1400FC350, [](auto original) {
 		// Wily Stages unlock
-		return 8;
+		return 0;
 	});
 	
 	Hook<void(void*, sSaveDataExt*, int, int), line()>::hook((void*)0x1400FB7C0, [](auto original, void* itemManager, sSaveDataExt* savedata, int item_type, int num) {
@@ -217,6 +287,13 @@ bool InitializeHooks() {
 					break;
 				}
 			}
+		}
+	});
+
+	Hook<void(uPl000*), line()>::hook((void*)0x14026BA90, [](auto original, uPl000* player) {
+		original(player);
+		if (!APWatcher::instance()->HasChargeBuster()) {
+			player->mChargeFrame = 0.0;
 		}
 	});
 	
