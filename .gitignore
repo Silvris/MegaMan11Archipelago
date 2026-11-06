@@ -344,6 +344,6 @@ healthchecksdb
 *.rar
 
 # Generated Files
-[Aa]lnks/
-[Nn]ativePC/
-[Ss]objs/
+CMakeCache.txt
+CMakeFiles/
+out/
