@@ -25,23 +25,69 @@ void ToggleMenu() {
 
 void PushMessage(AP_Message* message) {
 	std::vector<std::pair<std::string, ImVec4>> out;
+	ImVec4 item_color;
+	ImVec4 send_color;
+	ImVec4 recv_color;
+	AP_ItemSendMessage* item_send;
+	AP_ItemRecvMessage* item_recv;
 	switch (message->type) {
-		/* right now it's not worth it to do this without more detailed control on APCpp
 	case AP_MessageType::ItemSend:
-		auto item_send = (AP_ItemSendMessage*)message;
-		ImVec4 send_color(0.98, 0.98, 0.824, 1);
-		if (item_send->sendPlayer == APWatcher::instance()->slot) {
+		item_send = (AP_ItemSendMessage*)message;
+		send_color = ImVec4(0.98, 0.98, 0.824, 1);
+		if (item_send->is_sender) {
 			send_color = ImVec4(.933, 0, .933, 1);
 		}
 		out.push_back(std::make_pair(item_send->sendPlayer, send_color));
 		out.push_back(std::make_pair(" sent ", ImVec4(1, 1, 1, 1)));
-		out.push_back()
-		*/
+		item_color = ImVec4(0, .933, .933, 1);
+		if ((item_send->item_flags & 3) == 3) {
+			item_color = ImVec4(1, .847, 0, 1);
+		}
+		else {
+			if ((item_send->item_flags & 7) == 1){
+				item_color = ImVec4(.686, .6, .937, 1);
+			}
+			if ((item_send->item_flags & 7) == 2) {
+				item_color = ImVec4(.427, .545, .91, 1);
+			}
+			if ((item_send->item_flags & 7) == 4) {
+				item_color = ImVec4(.98, .502, .447, 1);
+			}
+		}
+		out.push_back(std::make_pair(item_send->item, item_color));
+		out.push_back(std::make_pair(" to ", ImVec4(1, 1, 1, 1)));
+		out.push_back(std::make_pair(item_send->recvPlayer, ImVec4(0.98, 0.98, 0.824, 1)));
+		out.push_back(std::make_pair(".", ImVec4(1, 1, 1, 1)));
+		break;
+	case AP_MessageType::ItemRecv:
+		item_recv = (AP_ItemRecvMessage*)message;
+		out.push_back(std::make_pair("Received ", ImVec4(1, 1, 1, 1)));
+		item_color = ImVec4(0, .933, .933, 1);
+		if ((item_recv->item_flags & 3) == 3) {
+			item_color = ImVec4(1, .847, 0, 1);
+		}
+		else {
+			if ((item_recv->item_flags & 7) == 1) {
+				item_color = ImVec4(.686, .6, .937, 1);
+			}
+			if ((item_recv->item_flags & 7) == 2) {
+				item_color = ImVec4(.427, .545, .91, 1);
+			}
+			if ((item_recv->item_flags & 7) == 4) {
+				item_color = ImVec4(.98, .502, .447, 1);
+			}
+		}
+		out.push_back(std::make_pair(item_recv->item, item_color));
+		out.push_back(std::make_pair(" from ", ImVec4(1, 1, 1, 1)));
+		out.push_back(std::make_pair(item_recv->sendPlayer, ImVec4(0.98, 0.98, 0.824, 1)));
+		out.push_back(std::make_pair(".", ImVec4(1, 1, 1, 1)));
+		break;
 	case AP_MessageType::Countdown:
 		out.push_back(std::make_pair(message->text + "!", ImVec4(1, 1, 1, 1)));
 		break;
 	default:
 		out.push_back(std::make_pair(message->text, ImVec4(1, 1, 1, 1)));
+		break;
 	}
 	Messages.push_back(out);
 }

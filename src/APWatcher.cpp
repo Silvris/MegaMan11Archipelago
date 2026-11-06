@@ -18,6 +18,7 @@ const long long EnergyLinkNum = 500000000;
 int Weapons[9] = { 0, 1, 2, 7, 5, 4, 8, 7, 3 }; // Why?
 int Chips[26] = {-1, -1, -1, -1, 0x20, -1, -1, 0x22, -1, -1, 0x31, 0x30, 0x2A, 0x2B, 0x2C, 0x26, 0x23, 0x21, 0x2D, 0x29, 0x27, 0x24, 0x28, 0x2E, 0x25, 0x2F};
 std::vector<std::vector<int>> ConsumableRemap = {
+	{},
 	{0x1006, 0x1008, 0x100B, 0x1001, 0x1002, 0x1007, 0x1003, 0x1004, 0x1009, 0x100A, 0x1005, 0x100C},
 	{0x2004, 0x2011, 0x2009, 0x2008, 0x2001, 0x2003, 0x2002, 0x200B, 0x200C, 0x200D, 0x2010, 0x200F, 0x200E, 0x2007, 0x2006, 0x2005, 0x200A, 0x2012},
 	{0x301B, 0x301A, 0x3015, 0x3011, 0x3014, 0x3002, 0x3003, 0x3007, 0x3017, 0x300C, 0x300F, 0x300D, 0x300E, 0x300A, 0x3009, 0x3001, 0x3008, 0x3010, 0x3013, 0x3012, 0x3019, 0x3004, 0x3005, 0x3006, 0x300B, 0x3016, 0x3018},
@@ -44,7 +45,7 @@ static std::vector<int> LocationsChecked;
 static BigInt::bigint EnergylinkLastKnown = 0;
 static int EnergylinkIterationCount = 0;
 static std::mutex EnergylinkAccess;
-static void* EnergyLinkValue = malloc(256);
+static BigInt::bigint EnergyLinkValue = 0;
 AP_GetServerDataRequest request;
 
 APWatcher::APWatcher() {
@@ -101,46 +102,45 @@ void APWatcher::Main() {
 		if (current_stage < ConsumableRemap.size()) {
 			int consumables = 0;
 			switch (current_stage) {
-			case 0:
+			case 1:
 				consumables = SaveData->CurrentSave.BlockManConsumables[0];
 				break;
-			case 1:
+			case 2:
 				consumables = SaveData->CurrentSave.AcidManConsumables[0];
 				break;
-			case 2:
+			case 3:
 				consumables = SaveData->CurrentSave.ImpactManConsumables[0];
 				break;
-			case 3:
+			case 4:
 				consumables = SaveData->CurrentSave.BounceManConsumables[0];
 				break;
-			case 4:
+			case 5:
 				consumables = SaveData->CurrentSave.FuseManConsumables[0];
 				break;
-			case 5:
+			case 6:
 				consumables = SaveData->CurrentSave.TundraManConsumables[0];
 				break;
-			case 6:
+			case 7:
 				consumables = SaveData->CurrentSave.TorchManConsumables[0];
 				break;
-			case 7:
+			case 8:
 				consumables = SaveData->CurrentSave.BlastManConsumables[0];
 				break;
-			case 8:
+			case 9:
 				consumables = SaveData->CurrentSave.Wily1Consumables[0];
 				break;
-			case 9:
+			case 10:
 				consumables = SaveData->CurrentSave.Wily2Consumables[0];
 				break;
-			case 10:
+			case 11:
 				consumables = SaveData->CurrentSave.Wily3Consumables[0];
 				break;
-			case 11:
+			case 12:
 				consumables = SaveData->CurrentSave.Wily4Consumables[0];
 				break;
 			default:
 				break;
 			}
-			LogToFile("WATCHER", std::format("Consumables: {0} {1}", current_stage, consumables));
 			for (int i = 0; i < ConsumableRemap[current_stage].size(); i++) {
 				if ((1 << i) & consumables) {
 					APWatcher::instance()->SendLocation(ConsumableRemap[current_stage][i]);
@@ -159,14 +159,13 @@ void APWatcher::Main() {
 			std::unique_lock<std::mutex> lock(EnergylinkAccess, std::defer_lock);
 			if (lock.try_lock()) {
 				if (request.status == AP_RequestStatus::Done) {
-					LogToFile("WATCHER", std::format("{0}" , std::string(*(BigInt::bigint*)request.value)));
 					EnergylinkLastKnown = *(BigInt::bigint*)request.value;
 				}
 				else if (EnergylinkIterationCount == 2000) {
 					EnergylinkIterationCount = 0;
 					auto team = AP_GetPlayerTeam();
-					request.key = "EnergyLink" + team;
-					request.value = EnergyLinkValue;
+					request.key = std::format("EnergyLink{0}", team);
+					request.value = (void*)&EnergyLinkValue;
 					request.type = AP_DataType::Int;
 					AP_GetServerData(&request);
 				}
@@ -459,7 +458,7 @@ void APWatcher::SendEnergylink(long long num) {
 	auto team = AP_GetPlayerTeam();
 	main_op.operation = "add";
 	main_op.value = &convert;
-	request.key = "EnergyLink" + team;
+	request.key = std::format("EnergyLink{0}", team);
 	request.operations.emplace_back(main_op);
 	request.default_value = 0;
 	request.type = AP_DataType::Int;
@@ -507,10 +506,10 @@ void EnergylinkSet(int energylink) {
 	APWatcher::instance()->EnergylinkEnabled = (bool)energylink;
 	AP_SetServerDataRequest request;
 	AP_DataStorageOperation noop;
-	const std::string zero = "0";
+	const BigInt::bigint zero = 0;
 	auto team = AP_GetPlayerTeam();
 	request.default_value = (void*)&zero;
-	request.key = "EnergyLink" + team;
+	request.key = std::format("EnergyLink{0}", team);
 	noop.operation = "add";
 	noop.value = (void*)&zero;
 	request.operations.emplace_back(noop);
