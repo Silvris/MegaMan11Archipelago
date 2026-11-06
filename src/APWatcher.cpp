@@ -159,12 +159,13 @@ void APWatcher::Main() {
 			std::unique_lock<std::mutex> lock(EnergylinkAccess, std::defer_lock);
 			if (lock.try_lock()) {
 				if (request.status == AP_RequestStatus::Done) {
-					LogToFile("WATCHER", std::format("{0}" , *((int*)request.value)));
-					EnergylinkLastKnown = BigInt::bigint(*((int*)request.value));
+					LogToFile("WATCHER", std::format("{0}" , std::string(*(BigInt::bigint*)request.value)));
+					EnergylinkLastKnown = *(BigInt::bigint*)request.value;
 				}
 				else if (EnergylinkIterationCount == 2000) {
 					EnergylinkIterationCount = 0;
-					request.key = "EnergyLink0";
+					auto team = AP_GetPlayerTeam();
+					request.key = "EnergyLink" + team;
 					request.value = EnergyLinkValue;
 					request.type = AP_DataType::Int;
 					AP_GetServerData(&request);
@@ -454,9 +455,11 @@ void APWatcher::SendEnergylink(long long num) {
 	std::unique_lock<std::mutex> lock(EnergylinkAccess);
 	AP_SetServerDataRequest request;
 	AP_DataStorageOperation main_op;
+	auto convert = BigInt::bigint(num);
+	auto team = AP_GetPlayerTeam();
 	main_op.operation = "add";
-	main_op.value = &num;
-	request.key = "EnergyLink0";
+	main_op.value = &convert;
+	request.key = "EnergyLink" + team;
 	request.operations.emplace_back(main_op);
 	request.default_value = 0;
 	request.type = AP_DataType::Int;
@@ -505,8 +508,9 @@ void EnergylinkSet(int energylink) {
 	AP_SetServerDataRequest request;
 	AP_DataStorageOperation noop;
 	const std::string zero = "0";
+	auto team = AP_GetPlayerTeam();
 	request.default_value = (void*)&zero;
-	request.key = "EnergyLink0";
+	request.key = "EnergyLink" + team;
 	noop.operation = "add";
 	noop.value = (void*)&zero;
 	request.operations.emplace_back(noop);
