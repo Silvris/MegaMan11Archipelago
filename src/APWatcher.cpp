@@ -325,6 +325,7 @@ void APWatcher::ReceiveItem(int item) {
 		break;
 	}
 	this->ReceivedItems.push_back(item);
+	this->RefreshChips();
 }
 
 bool APWatcher::HasItem(int item_id) {
