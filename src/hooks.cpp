@@ -10,7 +10,7 @@
 
 // I am trusting that Capcom probably isn't interested in updating MM11 much
 
-int GUIRBM[9] = {0, 1, 7, 5, -1, 3, 4, 2, 6};
+int GUIRBM[9] = {0, 1, 7, 4, -1, 3, 6, 2, 5};
 unsigned int ItemHandlingPtrs[15] = {0x2418AB, 0x2418E8, 0x2418F3, 0x2418FE, 0x24197E, 0x2419FE, 0x241AC2, 0x241B82, 0x241BA9, 0x241BD1, 0x241BF9, 0x241D73, 0x241C94, 0x241CED, 0x2418F3};
 unsigned long long EnergylinkRates[14] = { 14000000000, 1000000000, 5000000000, 500000000, 2500000000, 250000000, 1250000000, 14000000000, 14000000000, 14000000000, 0, 0, 100000, 1000000};
 

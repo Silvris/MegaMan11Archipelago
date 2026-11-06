@@ -15,7 +15,7 @@
 
 const long long EnergyLinkNum = 500000000;
 
-int Weapons[9] = { 0, 1, 2, 7, 5, 4, 8, 7, 3 }; // Why?
+int Weapons[9] = { 0, 1, 2, 7, 5, 4, 8, 6, 3 }; // Why?
 int Chips[26] = {-1, -1, -1, -1, 0x20, -1, -1, 0x22, -1, -1, 0x31, 0x30, 0x2A, 0x2B, 0x2C, 0x26, 0x23, 0x21, 0x2D, 0x29, 0x27, 0x24, 0x28, 0x2E, 0x25, 0x2F};
 std::vector<std::vector<int>> ConsumableRemap = {
 	{},
