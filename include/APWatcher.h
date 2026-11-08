@@ -11,6 +11,7 @@ public:
 	bool ConsumableChecks = false;
 	std::map<int, std::map<int, int>> AdjustedDamage;
 	bool EnergylinkEnabled = false;
+	bool EnergylinkAutoHeal = false;
 	std::string slot;
 
 	APWatcher();

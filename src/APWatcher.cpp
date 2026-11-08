@@ -42,6 +42,7 @@ static sSaveDataExt* SaveData = NULL;
 static sMainExt* MainExt = NULL;
 
 static std::vector<int> LocationsChecked;
+
 static BigInt::bigint EnergylinkLastKnown = 0;
 static int EnergylinkIterationCount = 0;
 static std::mutex EnergylinkAccess;
@@ -97,6 +98,121 @@ void APWatcher::Main() {
 			}
 		}
 	}
+
+	if (MainExt->mpPlayerManager != NULL) {
+		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
+			auto player = MainExt->mpPlayerManager->mpPlayer;
+			auto missing_hp = player->mHpMax - player->mHp;
+			if (missing_hp > 0) {
+				// first pull from health energy
+				if (this->HealthEnergyPool > 0) {
+					auto recovering = missing_hp;
+					if (recovering > this->HealthEnergyPool) {
+						recovering = this->HealthEnergyPool;
+					}
+					player->mHp += recovering;
+					this->HealthEnergyPool -= recovering;
+				}
+				else {
+					// let an iteration pass if we have health pool
+					if (this->EnergylinkEnabled && this->EnergylinkAutoHeal) {
+						auto recovering = this->DrainEnergylink(missing_hp, 500000000);
+						if(recovering > 0) player->mHp += recovering;
+					}
+				}
+			}
+
+			// while strictly access only needs the player manager
+			// having a player is a way of telling that we're in a stage and is thus relevant to update weapon energies
+
+			auto player_manager = MainExt->mpPlayerManager;
+			if (this->WeaponEnergyPool > 0) {
+				if (player_manager->BlockEnergy < 56) {
+					auto missing = 56 - player_manager->BlockEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->BlockEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->AcidEnergy < 56) {
+					auto missing = 56 - player_manager->AcidEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->AcidEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->ImpactEnergy < 56) {
+					auto missing = 56 - player_manager->ImpactEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->ImpactEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->BounceEnergy < 56) {
+					auto missing = 56 - player_manager->BounceEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->BounceEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->FuseEnergy < 56) {
+					auto missing = 56 - player_manager->FuseEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->FuseEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->TundraEnergy < 56) {
+					auto missing = 56 - player_manager->TundraEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->TundraEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->TorchEnergy < 56) {
+					auto missing = 56 - player_manager->TorchEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->TorchEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->BlastEnergy < 56) {
+					auto missing = 56 - player_manager->BlastEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->BlastEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+				else if (player_manager->CoilEnergy < 56) {
+					auto missing = 56 - player_manager->CoilEnergy;
+					auto recovering = missing;
+					if (missing > this->WeaponEnergyPool) {
+						recovering = this->WeaponEnergyPool;
+					}
+					player_manager->CoilEnergy += recovering;
+					player_manager->JetEnergy += recovering;
+					this->WeaponEnergyPool -= recovering;
+				}
+			}
+		}
+	}
+
 	if (MainExt->mpGame != NULL) {
 		int current_stage = MainExt->mpGame->mStageNo;
 		if (current_stage < ConsumableRemap.size()) {
@@ -158,10 +274,7 @@ void APWatcher::Main() {
 		if (this->EnergylinkEnabled) {
 			std::unique_lock<std::mutex> lock(EnergylinkAccess, std::defer_lock);
 			if (lock.try_lock()) {
-				if (request.status == AP_RequestStatus::Done) {
-					EnergylinkLastKnown = *(BigInt::bigint*)request.value;
-				}
-				else if (EnergylinkIterationCount == 2000) {
+				if (EnergylinkIterationCount == 2000) {
 					EnergylinkIterationCount = 0;
 					auto team = AP_GetPlayerTeam();
 					request.key = std::format("EnergyLink{0}", team);
@@ -169,8 +282,12 @@ void APWatcher::Main() {
 					request.type = AP_DataType::Int;
 					AP_GetServerData(&request);
 				}
-				else {
+				else if (request.status != AP_RequestStatus::Done) {
 					EnergylinkIterationCount++;
+				}
+				else if (request.status == AP_RequestStatus::Done) {
+					EnergylinkLastKnown = *(BigInt::bigint*)request.value;
+
 				}
 			}
 		}
@@ -468,13 +585,14 @@ void APWatcher::SendEnergylink(long long num) {
 
 int APWatcher::DrainEnergylink(int num, long long price_per_num) {
 	auto num_possible = EnergylinkLastKnown / price_per_num;
-	if (num_possible < num) {
+	if (num_possible < num and !(BigInt::bigint::is_negative(num_possible))) {
 		num = (int)num_possible;
 	}
 	if (num > 0) {
 		this->SendEnergylink(-(num * price_per_num));
+		return num;
 	}
-	return num;
+	return 0;
 }
 
 void DeathlinkHandler(std::string source, std::string reason) {

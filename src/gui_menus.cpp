@@ -149,16 +149,22 @@ void APGUIMenu() {
 				if (playerManager != NULL) {
 					auto player = playerManager->mpPlayer;
 					if (player != NULL) {
-						auto missing = 56.0 - player->mHp;
+						auto missing = player->mHpMax - player->mHp;
 						auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice * 2);
 						player->mHp += recover;
 					}
 				}
 			}
+			ImGui::SameLine();
+			if (ImGui::Button("Toggle Auto Heal")) {
+				auto instance = APWatcher::instance();
+				instance->EnergylinkAutoHeal = !(instance->EnergylinkAutoHeal);
+				PushSimpleMessage(std::format("Auto Heal: {0}", instance->EnergylinkAutoHeal));
+			}
 			if (ImGui::Button("Block Dropper")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->BlockEnergy;
+					auto missing = 56 - playerManager->BlockEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->BlockEnergy += recover;
 				}
@@ -166,7 +172,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Acid Barrier")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->AcidEnergy;
+					auto missing = 56 - playerManager->AcidEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->AcidEnergy += recover;
 				}
@@ -174,7 +180,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Chain Blast")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->BlastEnergy;
+					auto missing = 56 - playerManager->BlastEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->BlastEnergy += recover;
 				}
@@ -182,7 +188,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Scramble Thunder")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->FuseEnergy;
+					auto missing = 56 - playerManager->FuseEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->FuseEnergy += recover;
 				}
@@ -190,7 +196,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Bounce Ball")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->BounceEnergy;
+					auto missing = 56 - playerManager->BounceEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->BounceEnergy += recover;
 				}
@@ -198,7 +204,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Blazing Torch")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->TorchEnergy;
+					auto missing = 56 - playerManager->TorchEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->TorchEnergy += recover;
 				}
@@ -206,7 +212,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Pile Driver")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->ImpactEnergy;
+					auto missing = 56 - playerManager->ImpactEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->ImpactEnergy += recover;
 				}
@@ -214,7 +220,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Tundra Storm")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->TundraEnergy;
+					auto missing = 56 - playerManager->TundraEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->TundraEnergy += recover;
 				}
@@ -222,7 +228,7 @@ void APGUIMenu() {
 			if (ImGui::Button("Rush Coil/Jet")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
-					auto missing = 56.0 - playerManager->CoilEnergy;
+					auto missing = 56 - playerManager->CoilEnergy;
 					auto recover = APWatcher::instance()->DrainEnergylink(missing, BaseEnergylinkPrice);
 					playerManager->CoilEnergy += recover;
 					playerManager->JetEnergy += recover;
