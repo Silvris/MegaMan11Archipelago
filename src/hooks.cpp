@@ -108,7 +108,7 @@ bool InitializeHooks() {
 	Hook<void(int, int, int), line()>::hook((void*)0x1400FC2D0, [](auto original, int arg1, int arg2, int weapon) {
 		LogToFile("HOOK", std::format("Weapon Grant Arguments: {0} {1} {2}", arg1, arg2, weapon));
 		// don't call original because we want to see if anything breaks
-		int weapon_location = 0x100 + GUIRBM[weapon];
+		int weapon_location = 0x101 + weapon;
 		APWatcher::instance()->SendLocation(weapon_location);
 		// handle RJ/gifts here too since that's where it would be handled in vanilla
 		int completed_stages = APWatcher::GetSaveData()->CurrentSave.StageCompletion;
