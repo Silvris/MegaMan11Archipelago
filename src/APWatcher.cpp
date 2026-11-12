@@ -37,6 +37,7 @@ static auto watcher = new APWatcher();
 static short last_f1_state = 0;
 static short last_f2_state = 0;
 static bool energylink_state = false;
+static bool GameComplete = false;
 
 static sSaveDataExt* SaveData = NULL;
 static sMainExt* MainExt = NULL;
@@ -84,9 +85,10 @@ void APWatcher::Main() {
 		}
 	}
 
-	if (SaveData->CurrentSave.StageCompletion & (1 << 11)) {
+	if ((SaveData->CurrentSave.StageCompletion & (1 << 11)) && !GameComplete) {
 		if (AP_IsInit())
 		AP_StoryComplete();
+		GameComplete = true;
 	}
 
 	for (int i = 0; i < 26; i++) {
@@ -331,6 +333,7 @@ bool APWatcher::HasClearedStage(int rbm) {
 }
 
 void APWatcher::ResetItems() {
+	GameComplete = false;
 	this->ChargeBuster = false;
 	this->DoubleGear = 0;
 	*(this->RBMFlag) = 0;
