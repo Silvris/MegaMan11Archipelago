@@ -95,6 +95,35 @@ void APWatcher::Main() {
 				this->SendLocation(Chips[i]);
 			}
 		}
+		else {
+			// this is a hack: since we retarget the shop checks, we need to mirror the items we want to happen normally
+			switch ((ShopID::ShopID)i) {
+			case ShopID::OneUp:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.Lives;
+				break;
+			case ShopID::ETank:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.ETanks;
+				break;
+			case ShopID::WTank:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.WTanks;
+				break;
+			case ShopID::MTank:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.MTank;
+				break;
+			case ShopID::PierceProtect:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.PierceProtect;
+				break;
+			case ShopID::SuperGuard:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.SuperGuard;
+				break;
+			case ShopID::BeatCall:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.BeatCall;
+				break;
+			case ShopID::EddieCall:
+				this->ChipsBought[i] = (this->ChipsBought[i] & 0xFFFFFFFF00000000) + SaveData->CurrentSave.EddieCall;
+				break;
+			}
+		}
 	}
 
 	if (MainExt->mpPlayerManager != NULL) {
