@@ -347,3 +347,4 @@ healthchecksdb
 CMakeCache.txt
 CMakeFiles/
 out/
+/enc_temp_folder

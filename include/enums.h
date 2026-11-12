@@ -107,3 +107,21 @@ namespace APItem {
 		BlastMan = 0x108,
 	};
 }
+
+namespace StageNo {
+	enum StageNo {
+		None = 0,
+		BlockMan = 1,
+		AcidMan = 2,
+		ImpactMan = 3,
+		BounceMan = 4,
+		FuseMan = 5,
+		TundraMan = 6,
+		TorchMan = 7,
+		BlastMan = 8,
+		Wily1 = 9,
+		Wily2 = 10,
+		Wily3 = 11,
+		Wily4 = 12,
+	};
+}

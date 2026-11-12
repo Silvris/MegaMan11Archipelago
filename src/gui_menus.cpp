@@ -234,50 +234,21 @@ void APGUIMenu() {
 					playerManager->JetEnergy += recover;
 				}
 			}
-			if (ImGui::Button("Extra Life")) {
+			if (ImGui::Button("10 Bolts")) {
 				auto savedata = APWatcher::GetSaveData();
-				if (savedata->CurrentSave.Lives < 9) {
-					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
-					if (recover >= 1) {
-						savedata->CurrentSave.Lives++;
-					}
+				auto recover = APWatcher::instance()->DrainEnergylink(1, 140000000 * 10);
+				if (recover >= 1) {
+					savedata->CurrentSave.ScrewTotal += (recover * 10);
 				}
 			}
-			if (ImGui::Button("E-Tank")) {
+			if (ImGui::Button("100 Bolts")) {
 				auto savedata = APWatcher::GetSaveData();
-				int max_tank = 6;
-				if (savedata->CurrentSave.TankCapacity > 0) {
-					max_tank = 9;
-				}
-				if (savedata->CurrentSave.ETanks < max_tank) {
-					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
-					if (recover >= 1) {
-						savedata->CurrentSave.ETanks++;
-					}
+				auto recover = APWatcher::instance()->DrainEnergylink(1, 140000000 * 100);
+				if (recover >= 1) {
+					savedata->CurrentSave.ScrewTotal += (recover * 100);
 				}
 			}
-			if (ImGui::Button("W-Tank")) {
-				auto savedata = APWatcher::GetSaveData();
-				int max_tank = 6;
-				if (savedata->CurrentSave.TankCapacity > 0) {
-					max_tank = 9;
-				}
-				if (savedata->CurrentSave.WTanks < max_tank) {
-					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
-					if (recover >= 1) {
-						savedata->CurrentSave.WTanks++;
-					}
-				}
-			}
-			if (ImGui::Button("M-Tank")) {
-				auto savedata = APWatcher::GetSaveData();
-				if (savedata->CurrentSave.MTank == 0) {
-					auto recover = APWatcher::instance()->DrainEnergylink(1, BaseEnergylinkPrice * 56);
-					if (recover >= 1) {
-						savedata->CurrentSave.MTank++;
-					}
-				}
-			}
+
 			ImGui::EndTabItem();
 		}
 	}
@@ -302,6 +273,10 @@ void APGUIMenu() {
 			APWatcher::instance()->ReceiveItem(APItem::TundraStorm);
 			APWatcher::instance()->ReceiveItem(APItem::BlazingTorch);
 			APWatcher::instance()->ReceiveItem(APItem::ChainBlast);
+		}
+		if (ImGui::Button("Unlock Rush")) {
+			APWatcher::instance()->ReceiveItem(APItem::RushCoil);
+			APWatcher::instance()->ReceiveItem(APItem::RushJet);
 		}
 		if (ImGui::Button("Kill Mega Man")) {
 			auto Player = APWatcher::GetMainExt()->mpPlayerManager->mpPlayer;

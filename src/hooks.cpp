@@ -12,7 +12,7 @@
 
 int GUIRBM[9] = {0, 1, 7, 4, -1, 3, 6, 2, 5};
 unsigned int ItemHandlingPtrs[15] = {0x2418AB, 0x2418E8, 0x2418F3, 0x2418FE, 0x24197E, 0x2419FE, 0x241AC2, 0x241B82, 0x241BA9, 0x241BD1, 0x241BF9, 0x241D73, 0x241C94, 0x241CED, 0x2418F3};
-unsigned long long EnergylinkRates[14] = { 14000000000, 1000000000, 5000000000, 500000000, 2500000000, 250000000, 1250000000, 14000000000, 14000000000, 14000000000, 0, 0, 100000, 1000000};
+unsigned long long EnergylinkRates[14] = { 14000000000, 1000000000, 5000000000, 500000000, 2500000000, 250000000, 1250000000, 14000000000, 14000000000, 14000000000, 0, 0, 700000000, 7000000000};
 
 void PatchBytes(uintptr_t address, const std::vector<BYTE>& bytes) {
 	DWORD oldProt = 0;
@@ -108,7 +108,11 @@ bool InitializeHooks() {
 	Hook<void(int, int, int), line()>::hook((void*)0x1400FC2D0, [](auto original, int arg1, int arg2, int weapon) {
 		LogToFile("HOOK", std::format("Weapon Grant Arguments: {0} {1} {2}", arg1, arg2, weapon));
 		// don't call original because we want to see if anything breaks
-		int weapon_location = 0x101 + weapon;
+		// do need to check that this is a RBM stage
+		if (APWatcher::GetMainExt()->mpGame->mStageNo > 8) {
+			return;
+		}
+		int weapon_location = 0x100 + weapon;
 		APWatcher::instance()->SendLocation(weapon_location);
 		// handle RJ/gifts here too since that's where it would be handled in vanilla
 		int completed_stages = APWatcher::GetSaveData()->CurrentSave.StageCompletion;
@@ -207,9 +211,9 @@ bool InitializeHooks() {
 		original(arg1, arg2, arg3, arg4);
 		});//*/
 
-	Hook<bool(), line()>::hook((void*)0x1400FC350, [](auto original) {
+	Hook<int(), line()>::hook((void*)0x1400FC350, [](auto original) {
 		// Wily Stages unlock
-		return 0;
+		return 0xFF;
 	});
 	
 	Hook<void(void*, sSaveDataExt*, int, int), line()>::hook((void*)0x1400FB7C0, [](auto original, void* itemManager, sSaveDataExt* savedata, int item_type, int num) {

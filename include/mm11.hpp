@@ -107,7 +107,7 @@ public:
 	class sPlayerManager* mpPlayerManager; //0x402E8
 	class sEnemyManager* mpEnemyManager; //0x402F0
 	char pad_402F8[24]; //0x402F8
-	class sStage* N0001200C; //0x40310
+	class sStage* mpStage; //0x40310
 	char pad_40318[488]; //0x40318
 
 	virtual void Function0();
