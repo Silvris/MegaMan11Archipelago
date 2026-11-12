@@ -11,6 +11,7 @@
 // I am trusting that Capcom probably isn't interested in updating MM11 much
 
 int GUIRBM[9] = {0, 1, 7, 4, -1, 3, 6, 2, 5};
+int WeaponRBM[9] = { -1, 0, 1, 7, 4, 3, 6, 2, 5 };
 unsigned int ItemHandlingPtrs[15] = {0x2418AB, 0x2418E8, 0x2418F3, 0x2418FE, 0x24197E, 0x2419FE, 0x241AC2, 0x241B82, 0x241BA9, 0x241BD1, 0x241BF9, 0x241D73, 0x241C94, 0x241CED, 0x2418F3};
 unsigned long long EnergylinkRates[14] = { 14000000000, 1000000000, 5000000000, 500000000, 2500000000, 250000000, 1250000000, 14000000000, 14000000000, 14000000000, 0, 0, 700000000, 7000000000};
 
@@ -39,6 +40,13 @@ void ApplyEnergylinkStatus(bool status) {
 		}
 	}
 	VirtualProtect((void*)jmp_table, sizeof(int) * 15, oldProt, &oldProt);
+}
+
+void SetWily3Requirement(int req) {
+	// this edits two instructions
+	// The first half changes the compare to compare against req
+	// The last two bytes change the jump to a jump if less than
+	PatchBytes(0x14021AE49, {0x83, 0xF8, (BYTE)req, 0x0F, 0x8C});
 }
 
 void SetDamage(EnemyID id, cEnemyBossParam* param) {
@@ -112,7 +120,7 @@ bool InitializeHooks() {
 		if (APWatcher::GetMainExt()->mpGame->mStageNo > 8) {
 			return;
 		}
-		int weapon_location = 0x100 + weapon;
+		int weapon_location = 0x101 + WeaponRBM[weapon];
 		APWatcher::instance()->SendLocation(weapon_location);
 		// handle RJ/gifts here too since that's where it would be handled in vanilla
 		int completed_stages = APWatcher::GetSaveData()->CurrentSave.StageCompletion;

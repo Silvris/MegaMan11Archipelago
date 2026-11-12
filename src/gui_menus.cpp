@@ -254,35 +254,85 @@ void APGUIMenu() {
 	}
 #if DEBUG
 	if (ImGui::BeginTabItem("Debug")) {
-		if (ImGui::Button("Unlock All RBM")) {
-			APWatcher::instance()->ReceiveItem(APItem::BlockMan);
-			APWatcher::instance()->ReceiveItem(APItem::AcidMan);
-			APWatcher::instance()->ReceiveItem(APItem::ImpactMan);
-			APWatcher::instance()->ReceiveItem(APItem::BounceMan);
-			APWatcher::instance()->ReceiveItem(APItem::FuseMan);
-			APWatcher::instance()->ReceiveItem(APItem::TundraMan);
-			APWatcher::instance()->ReceiveItem(APItem::TorchMan);
-			APWatcher::instance()->ReceiveItem(APItem::BlastMan);
-		}
-		if (ImGui::Button("Unlock All Weapon")) {
-			APWatcher::instance()->ReceiveItem(APItem::BlockDropper);
-			APWatcher::instance()->ReceiveItem(APItem::AcidBarrier);
-			APWatcher::instance()->ReceiveItem(APItem::PileDriver);
-			APWatcher::instance()->ReceiveItem(APItem::BounceBall);
-			APWatcher::instance()->ReceiveItem(APItem::ScrambleThunder);
-			APWatcher::instance()->ReceiveItem(APItem::TundraStorm);
-			APWatcher::instance()->ReceiveItem(APItem::BlazingTorch);
-			APWatcher::instance()->ReceiveItem(APItem::ChainBlast);
-		}
-		if (ImGui::Button("Unlock Rush")) {
-			APWatcher::instance()->ReceiveItem(APItem::RushCoil);
-			APWatcher::instance()->ReceiveItem(APItem::RushJet);
-		}
-		if (ImGui::Button("Kill Mega Man")) {
-			auto Player = APWatcher::GetMainExt()->mpPlayerManager->mpPlayer;
-			if (Player != NULL) {
-				Player->KillMegaMan();
+		if (ImGui::TreeNode("Main")) {
+			if (ImGui::Button("Unlock All RBM")) {
+				APWatcher::instance()->ReceiveItem(APItem::BlockMan);
+				APWatcher::instance()->ReceiveItem(APItem::AcidMan);
+				APWatcher::instance()->ReceiveItem(APItem::ImpactMan);
+				APWatcher::instance()->ReceiveItem(APItem::BounceMan);
+				APWatcher::instance()->ReceiveItem(APItem::FuseMan);
+				APWatcher::instance()->ReceiveItem(APItem::TundraMan);
+				APWatcher::instance()->ReceiveItem(APItem::TorchMan);
+				APWatcher::instance()->ReceiveItem(APItem::BlastMan);
 			}
+			if (ImGui::Button("Unlock All Weapon")) {
+				APWatcher::instance()->ReceiveItem(APItem::BlockDropper);
+				APWatcher::instance()->ReceiveItem(APItem::AcidBarrier);
+				APWatcher::instance()->ReceiveItem(APItem::PileDriver);
+				APWatcher::instance()->ReceiveItem(APItem::BounceBall);
+				APWatcher::instance()->ReceiveItem(APItem::ScrambleThunder);
+				APWatcher::instance()->ReceiveItem(APItem::TundraStorm);
+				APWatcher::instance()->ReceiveItem(APItem::BlazingTorch);
+				APWatcher::instance()->ReceiveItem(APItem::ChainBlast);
+			}
+			if (ImGui::Button("Unlock Rush")) {
+				APWatcher::instance()->ReceiveItem(APItem::RushCoil);
+				APWatcher::instance()->ReceiveItem(APItem::RushJet);
+			}
+			if (ImGui::Button("Unlock Extras")) {
+				APWatcher::instance()->ReceiveItem(APItem::ChargeBuster);
+				APWatcher::instance()->ReceiveItem(APItem::SpeedGear);
+				APWatcher::instance()->ReceiveItem(APItem::PowerGear);
+			}
+			if (ImGui::Button("Kill Mega Man")) {
+				auto Player = APWatcher::GetMainExt()->mpPlayerManager->mpPlayer;
+				if (Player != NULL) {
+					Player->KillMegaMan();
+				}
+			}
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("Individual Gear")) {
+			if (ImGui::Button("Block Dropper")) {
+				APWatcher::instance()->ReceiveItem(APItem::BlockDropper);
+			}
+			if (ImGui::Button("Acid Barrier")) {
+				APWatcher::instance()->ReceiveItem(APItem::AcidBarrier);
+			}
+			if (ImGui::Button("Pile Driver")) {
+				APWatcher::instance()->ReceiveItem(APItem::PileDriver);
+			}
+			if (ImGui::Button("Bounce Ball")) {
+				APWatcher::instance()->ReceiveItem(APItem::BounceBall);
+			}
+			if (ImGui::Button("Scramble Thunder")) {
+				APWatcher::instance()->ReceiveItem(APItem::ScrambleThunder);
+			}
+			if (ImGui::Button("Tundra Storm")) {
+				APWatcher::instance()->ReceiveItem(APItem::TundraStorm);
+			}
+			if (ImGui::Button("Blazing Torch")) {
+				APWatcher::instance()->ReceiveItem(APItem::BlazingTorch);
+			}
+			if (ImGui::Button("Chain Blast")) {
+				APWatcher::instance()->ReceiveItem(APItem::ChainBlast);
+			}
+			if (ImGui::Button("Rush Coil")) {
+				APWatcher::instance()->ReceiveItem(APItem::RushCoil);
+			}
+			if (ImGui::Button("Rush Jet")) {
+				APWatcher::instance()->ReceiveItem(APItem::RushJet);
+			}
+			if (ImGui::Button("Speed Gear")) {
+				APWatcher::instance()->ReceiveItem(APItem::SpeedGear);
+			}
+			if (ImGui::Button("Power Gear")) {
+				APWatcher::instance()->ReceiveItem(APItem::PowerGear);
+			}
+			if (ImGui::Button("Charge Buster")) {
+				APWatcher::instance()->ReceiveItem(APItem::ChargeBuster);
+			}
+			ImGui::TreePop();
 		}
 		ImGui::EndTabItem();
 	}

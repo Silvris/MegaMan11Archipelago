@@ -78,7 +78,7 @@ void APWatcher::Main() {
 		}
 	}
 
-	for (int i = 0; i < 11; i++) {
+	for (int i = 0; i < 10; i++) {
 		if (SaveData->CurrentSave.StageCompletion & (1 << i)) {
 			this->SendLocation(i+1);
 		}
@@ -701,6 +701,7 @@ bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const ch
 	AP_SetDeathLinkSupported(true);
 	AP_RegisterSlotDataIntCallback("energy_link", &EnergylinkSet);
 	AP_RegisterSlotDataIntCallback("consumables", &ConsumablesSet);
+	AP_RegisterSlotDataIntCallback("wily_3_requirement", &SetWily3Requirement);
 	AP_RegisterSlotDataMapIntIntCallback("BlockManWeakness", &BlockManWeakness);
 	AP_RegisterSlotDataMapIntIntCallback("AcidManWeakness", &AcidManWeakness);
 	AP_RegisterSlotDataMapIntIntCallback("ImpactManWeakness", &ImpactManWeakness);
