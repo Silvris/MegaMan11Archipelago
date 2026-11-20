@@ -20,6 +20,7 @@ public:
 	bool ConnectToAP(const char* host, const char* slot, const char* password);
 	bool Connected();
 	std::string GetAPConnection();
+	void SendSay(std::string buffer);
 	void ResetItems();
 	void ReceiveItem(int item);
 	void SendLocation(int location);
@@ -33,6 +34,7 @@ public:
 	static bool HasClearedStage(int rbm);
 	static sSaveDataExt* GetSaveData();
 	static sMainExt* GetMainExt();
+	static sApp* GetApp();
 private:
 	void UpdateRBMGUI();
 	void RefreshChips();

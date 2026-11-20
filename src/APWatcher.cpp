@@ -41,6 +41,7 @@ static bool GameComplete = false;
 
 static sSaveDataExt* SaveData = NULL;
 static sMainExt* MainExt = NULL;
+static sApp* App = NULL;
 
 static std::vector<int> LocationsChecked;
 
@@ -74,8 +75,8 @@ void APWatcher::Main() {
 	if (f2_state != last_f2_state) {
 		last_f2_state = f2_state;
 		if (f2_state & 0x8000) {
-			// Key is pressed
-			//ToggleMenu();
+			auto current = MainExt->mpKeyboard->mActive;
+			MainExt->mpKeyboard->mActive = !current;
 		}
 	}
 
@@ -324,6 +325,10 @@ sMainExt* APWatcher::GetMainExt() {
 	return MainExt;
 }
 
+sApp* APWatcher::GetApp() {
+	return App;
+}
+
 void APWatcher::UpdateRBMGUI() {
 	*(this->RBMFlag) = (0xFF ^ this->UnlockedRBMs);
 }
@@ -566,6 +571,11 @@ void APWatcher::SendLocation(int location) {
 	LocationsChecked.push_back(location);
 }
 
+void APWatcher::SendSay(std::string buffer) {
+	if (!AP_IsInit()) return;
+	AP_Say(buffer);
+}
+
 bool APWatcher::HasRobotMaster(int rbm) {
 	return (bool)(this->UnlockedRBMs & (1 << rbm));
 }
@@ -768,6 +778,9 @@ DWORD WINAPI MainLoop(LPVOID lpParam) {
 	}
 	while (MainExt == NULL) {
 		MainExt = (sMainExt*)(*(long*)0x140C3F8F0);
+	}
+	while (App == NULL) {
+		App = (sApp*)(*(long*)0x140C41300);
 	}
 	LogToFile("INIT", "Initiating Hooks.");
 	InitializeHooks();  // do it here, as we have to wait for the exe to be uncompressed

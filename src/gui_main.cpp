@@ -7,6 +7,7 @@
 #include "gui.h"
 #include "log.h"
 #include "mainext.hpp"
+#include "APWatcher.h"
 #include <dxgi1_4.h>
 #include <d3d11.h>
 #include <wrl/client.h>
@@ -27,6 +28,10 @@ static HWND m_game_window = nullptr;
 static WNDPROC m_game_window_proc = nullptr;
 static ID3D11RenderTargetView* renderTargetView = nullptr;
 
+bool IsImGuiInit() {
+	return initializedImgui;
+}
+
 void DeinitializeIMGUID3D11() {
 	ImGui_ImplDX11_Shutdown();
 	m_device_context = nullptr;
@@ -43,7 +48,10 @@ extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg
 
 LRESULT window_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 	if (initializedImgui) {
-		ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam);
+		//LogToFile("IMGUI", std::format("{0} {1} {2}", msg, (int)wparam, (int)lparam));
+		if (ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam)) {
+			return true;
+		}
 	}
 	return CallWindowProc(m_game_window_proc, hwnd, msg, wparam, lparam);
 }
@@ -52,7 +60,7 @@ void InitializeIMGUID3D11(IDXGISwapChain1* swapchain) {
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
-	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable | ImGuiConfigFlags_NavEnableKeyboard;
 
 	DXGI_SWAP_CHAIN_DESC swap_desc{};
 	swapchain->GetDesc(&swap_desc);
@@ -142,27 +150,34 @@ void InitializeIMGUIHooks(sRenderExt* render_singleton) {
 		return original(swapchain, buffer_count, w, h, format, flags);
 	});
 
-	Hook<void(sMouse*, void*), line()>::hook((void*)0x140403EB0, [](auto original, sMouse* instance, void* arg2) {
-		original(instance, arg2);
+	Hook<void(sMouse*), line()>::hook((void*)0x140403EB0, [](auto original, sMouse* instance) {
+		original(instance);
 		if (initializedImgui) {
 			ImGuiIO io = ImGui::GetIO();
-			sMainExt* MainExt = (sMainExt*)(*(long*)0x140C3F8F0);
-			if (MainExt->mpKeyboard != NULL) {
-				if (io.WantCaptureKeyboard) {
-					MainExt->mpKeyboard->mActive = false;
-				}
-				else {
-					MainExt->mpKeyboard->mActive = true;
-				}
-			}
 			if (io.WantCaptureMouse) {
 				//LogToFile("IMGUI", "Setting mouse true.");
-				//instance->mVisible = true;
-				//Doesn't work for some reason
+
 			}
 		}
 	});//*/
 
+	// This is kinda jank, but it's the only real way this is gonna work
+
+	auto register_raw = GetProcAddress(GetModuleHandleA("USER32.dll"), "RegisterRawInputDevices");
+	Hook<BOOL(RAWINPUTDEVICE*, UINT, UINT), line()>::hook((void*)register_raw, [](auto original, RAWINPUTDEVICE* device, UINT numDev, UINT cbSize) {
+		device->dwFlags &= 0xFFFFFFCF;
+		return original(device, numDev, cbSize);
+	});
+
+
+	Hook<void(sKeyboard*), line()>::hook((void*)0x1403E14C0, [](auto original, sKeyboard* instance) {
+		if (initializedImgui) {
+			if (IsShowWindow()) {
+				return;
+			}
+		}
+		original(instance);
+	});
 	MH_ApplyQueued();
 }
 

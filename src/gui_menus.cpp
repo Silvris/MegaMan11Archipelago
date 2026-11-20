@@ -17,10 +17,20 @@ static std::vector<std::vector<std::pair<std::string, ImVec4>>> Messages;
 void ConnectMenu();
 
 static bool show_window = true;
+static bool auto_scroll_next = false;
+static bool enable_auto_scroll = true;
 const long long BaseEnergylinkPrice = 250000000;
+
+static bool demo = false;
+static bool debug_log = false;
+static bool style_editor = false;
 
 void ToggleMenu() {
 	show_window = !show_window;
+}
+
+bool IsShowWindow() {
+	return show_window;
 }
 
 void PushMessage(AP_Message* message) {
@@ -90,24 +100,35 @@ void PushMessage(AP_Message* message) {
 		break;
 	}
 	Messages.push_back(out);
+	auto_scroll_next = true;
 }
 
 void PushSimpleMessage(std::string message) {
 	std::vector<std::pair<std::string, ImVec4>> out;
 	out.push_back(std::make_pair(message, ImVec4(1, 1, 1, 1)));
 	Messages.push_back(out);
+	auto_scroll_next = true;
 }
 
 void ClearMessages() {
 	Messages.clear();
+	auto_scroll_next = true;
+}
+
+void SendAPMessage(const char* buffer) {
+	APWatcher::instance()->SendSay(std::string(buffer));
 }
 
 void APGUIMenu() {
 	ImGuiWindowFlags window_flags = 0;
+	auto io = ImGui::GetIO();
 	if (!show_window) return;
 	if (!ImGui::Begin("Archipelago Client", 0, window_flags)) {
+		io.MouseDrawCursor = false;
 		ImGui::End();
+		return;
 	}
+	io.MouseDrawCursor = true;
 	ImGui::BeginTabBar("Archipelago", ImGuiTabBarFlags_NoCloseWithMiddleMouseButton);
 
 	if (ImGui::BeginTabItem("Server")) {
@@ -119,10 +140,14 @@ void APGUIMenu() {
 			}
 			ConnectMenu();
 		}
+		ImGui::SameLine();
+		ImGui::Checkbox("Auto-scroll", &enable_auto_scroll);
 		ImGui::Separator();
+		ImGui::Text(std::format("5: {0}", ImGui::IsKeyDown(ImGuiKey_5)).c_str());
 		auto size = ImGui::GetWindowSize();
-		ImGui::BeginChild("ScrollRegion", ImVec2(size.x - 25, size.y - 55), ImGuiChildFlags_AlwaysAutoResize | ImGuiChildFlags_AutoResizeX | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders, 0);
+		ImGui::BeginChild("ScrollRegion", ImVec2(size.x - 25, size.y - 130), ImGuiChildFlags_Borders, 0);
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
+		ImGui::PushTextWrapPos(0.0f);
 		for (int i = 0; i < Messages.size(); i++) {
 			auto message = Messages[i];
 			for (int j = 0; j < message.size(); j++) {
@@ -132,12 +157,21 @@ void APGUIMenu() {
 				}
 			}
 		}
+		if (enable_auto_scroll && auto_scroll_next) {
+			ImGui::SetScrollHereY(1.0f);
+		}
+		ImGui::PopTextWrapPos();
 		ImGui::PopStyleVar();
 		ImGui::EndChild();
 		ImGui::Text("Input:");
 		ImGui::SameLine();
 		ImGui::PushItemWidth((size.x / 4) * 3);
-		ImGui::InputText("##", input, IM_COUNTOF(input));
+		if (ImGui::InputText("##", input, IM_COUNTOF(input), ImGuiInputTextFlags_EnterReturnsTrue)) {
+			SendAPMessage(input);
+			for (int i = 0; i < IM_COUNTOF(input); i++) {
+				input[i] = 0;
+			}
+		}
 		ImGui::PopItemWidth();
 		ImGui::EndTabItem();
 	}
@@ -290,6 +324,18 @@ void APGUIMenu() {
 					Player->KillMegaMan();
 				}
 			}
+			if (ImGui::Button("Demo Window")) {
+				demo = true;
+			}
+			if (ImGui::Button("Debug Log")) {
+				debug_log = true;
+			}
+			if (ImGui::Button("Style Editor")) {
+				style_editor = true;
+			}
+			if (style_editor) {
+				ImGui::ShowStyleEditor();
+			}
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("Individual Gear")) {
@@ -339,6 +385,15 @@ void APGUIMenu() {
 #endif
 
 	ImGui::EndTabBar();
+#if DEBUG
+	if (demo) {
+		ImGui::ShowDemoWindow(&demo);
+	}
+	if (debug_log) {
+		ImGui::ShowDebugLogWindow(&debug_log);
+	}
+
+#endif
 	ImGui::End();
 }
 
@@ -356,6 +411,10 @@ void ConnectMenu() {
 				slot = std::format("{0}@Team{1}", slot, std::string(team));
 			}
 			APWatcher::instance()->ConnectToAP(hostname, slot.c_str(), password);
+			ImGui::CloseCurrentPopup();
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Close")) {
 			ImGui::CloseCurrentPopup();
 		}
 		ImGui::EndPopup();

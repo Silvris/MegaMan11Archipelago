@@ -98,7 +98,9 @@ public:
 	void* N000100F1; //0x401A0
 	void* N000100F2; //0x401A8
 	void* N000100F3; //0x401B0
-	char pad_401B8[72]; //0x401B8
+	char pad_401B8[8]; //0x401B8
+	class sPad* mpPad; //0x401C0
+	char pad_401C8[56]; //0x401C8
 	class sMouse* mpMouse; //0x40200
 	class sKeyboard* mpKeyboard; //0x40208
 	char pad_40210[176]; //0x40210
@@ -712,12 +714,31 @@ public:
 	virtual void Function10();
 }; //Size: 0x0230
 
+class KeyboardState
+{
+public:
+	uint32_t On[8]; //0x0000
+	uint32_t Old[8]; //0x0020
+	uint32_t Trg[8]; //0x0040
+	uint32_t Rel[8]; //0x0060
+	uint32_t Chg[8]; //0x0080
+	uint32_t Repeat[8]; //0x00A0
+	char RepeatTime[256][8]; //0x00C0
+}; //Size: 0x08C0
+
 class sKeyboard
 {
 public:
-	char pad_0008[2600]; //0x0008
+	char pad_0008[304]; //0x0008
+	class KeyboardState KeyboardState; //0x0138
+	uint32_t mRepeatStartTime; //0x09F8
+	uint32_t mRepeatTime; //0x09FC
+	char pad_0A00[48]; //0x0A00
 	bool mActive; //0x0A30
-	char pad_0A31[119]; //0x0A31
+	char pad_0A31[15]; //0x0A31
+	bool mUnkn; //0x0A40
+	bool mTabbedOut; //0x0A41
+	char pad_0A42[94]; //0x0A42
 
 	virtual void Function0();
 	virtual void Function1();
@@ -729,13 +750,58 @@ public:
 	virtual void Function7();
 	virtual void Function8();
 	virtual void Function9();
-}; //Size: 0x0AA8
+	virtual void Function10();
+	virtual void Function11();
+	virtual void Function12();
+	virtual void Function13();
+	virtual void Function14();
+	virtual void Function15();
+	virtual void Function16();
+	virtual void Function17();
+	virtual void Function18();
+	virtual void Function19();
+	virtual void Function20();
+	virtual void Function21();
+	virtual void Function22();
+	virtual void Function23();
+	virtual void Function24();
+	virtual void Function25();
+	virtual void Function26();
+	virtual void Function27();
+	virtual void Function28();
+	virtual void Function29();
+	virtual void Function30();
+	virtual void Function31();
+	virtual void Function32();
+	virtual void Function33();
+	virtual void Function34();
+	virtual void Function35();
+	virtual void Function36();
+	virtual void Function37();
+	virtual void Function38();
+	virtual void Function39();
+	virtual void Function40();
+	virtual void Function41();
+	virtual void Function42();
+	virtual void Function43();
+	virtual void Function44();
+	virtual void Function45();
+	virtual void Function46();
+	virtual void Function47();
+	virtual void Function48();
+	virtual void Function49();
+	virtual void Function50();
+	virtual void Function51();
+	virtual void Function52();
+}; //Size: 0x0AA0
 
 class sMouse
 {
 public:
-	char pad_0008[160]; //0x0008
-	bool mVisible; //0x00A8
+	char pad_0008[56]; //0x0008
+	bool mMouseVisible; //0x0040
+	char pad_0041[103]; //0x0041
+	bool mIsVisible; //0x00A8
 	bool N0000A2C0; //0x00A9
 	bool mActive; //0x00AA
 	bool N0000A2C1; //0x00AB
@@ -764,9 +830,15 @@ public:
 class uGUIShop
 {
 public:
-	char pad_0008[19696]; //0x0008
+	char pad_0000[19704]; //0x0000
 	bool ShopVisibleFlags[80]; //0x4CF8
 	char pad_4D48[520]; //0x4D48
+}; //Size: 0x4F50
+
+class sPad
+{
+public:
+	char pad_0008[3168]; //0x0008
 
 	virtual void Function0();
 	virtual void Function1();
@@ -778,4 +850,41 @@ public:
 	virtual void Function7();
 	virtual void Function8();
 	virtual void Function9();
-}; //Size: 0x4F50
+}; //Size: 0x0C68
+
+class sPadMap
+{
+public:
+	char pad_0000[320]; //0x0000
+}; //Size: 0x0140
+
+class sApp
+{
+public:
+	char pad_0008[10616]; //0x0008
+	uint32_t N0000B8AB; //0x2980
+	uint8_t N0000BC5D; //0x2984
+	bool mFocus; //0x2985
+	char pad_2986[330]; //0x2986
+	bool N0000B8D5; //0x2AD0
+	bool mCursorVisible; //0x2AD1
+	bool mChangeCursorVisibility; //0x2AD2
+	char pad_2AD3[5]; //0x2AD3
+
+	virtual void Function0();
+	virtual void Function1();
+	virtual void Function2();
+	virtual void Function3();
+	virtual void Function4();
+	virtual void Function5();
+	virtual void Function6();
+	virtual void Function7();
+	virtual void Function8();
+	virtual void Function9();
+}; //Size: 0x2AD8
+
+class N0000BE13
+{
+public:
+	char pad_0000[8]; //0x0000
+}; //Size: 0x0008
