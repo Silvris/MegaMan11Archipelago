@@ -4,6 +4,7 @@
 #include <map>
 #include <string>
 #include "mm11.hpp"
+#include "bigint.h"
 class APWatcher {
 public:
 	int* RBMFlag;
@@ -13,6 +14,10 @@ public:
 	bool EnergylinkEnabled = false;
 	bool EnergylinkAutoHeal = false;
 	std::string slot;
+	int GoalFlags = 0;
+	int RBMReq = 0;
+	int WeaponReq = 0;
+	int MedalReq = 0;
 
 	APWatcher();
 	static APWatcher* instance();
@@ -20,6 +25,7 @@ public:
 	bool ConnectToAP(const char* host, const char* slot, const char* password);
 	bool Connected();
 	std::string GetAPConnection();
+	BigInt::bigint GetEnergylink();
 	void SendSay(std::string buffer);
 	void ResetItems();
 	void ReceiveItem(int item);
@@ -31,15 +37,19 @@ public:
 	bool GearStatus(int gear);
 	void SendDeathlink(const char* reason);
 	bool HasShop(int shop_id);
+	bool HasItem(int item_id);
+	int CountItem(int item_id);
 	static bool HasClearedStage(int rbm);
 	static sSaveDataExt* GetSaveData();
 	static sMainExt* GetMainExt();
 	static sApp* GetApp();
 private:
 	void UpdateRBMGUI();
+	void RefreshMain();
 	void RefreshChips();
-	bool HasItem(int item_id);
-	int UnlockedRBMs;
+	void ProcessNextItem();
+	void ProcessIndividualItem(int item);
+	int UnlockedRBMs = 0;
 	bool ChargeBuster = false;
 	int DoubleGear = 0;
 	float HealthEnergyPool = 0.0;

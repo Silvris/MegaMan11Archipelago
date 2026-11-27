@@ -117,11 +117,11 @@ bool InitializeHooks() {
 		LogToFile("HOOK", std::format("Weapon Grant Arguments: {0} {1} {2}", arg1, arg2, weapon));
 		// don't call original because we want to see if anything breaks
 		// do need to check that this is a RBM stage
-		if (APWatcher::GetMainExt()->mpGame->mStageNo > 8) {
-			return;
+		int weapon_real = WeaponRBM[weapon];
+		if (weapon_real >= 0) {
+			int weapon_location = 0x101 + weapon_real;
+			APWatcher::instance()->SendLocation(weapon_location);
 		}
-		int weapon_location = 0x101 + WeaponRBM[weapon];
-		APWatcher::instance()->SendLocation(weapon_location);
 		// handle RJ/gifts here too since that's where it would be handled in vanilla
 		int completed_stages = APWatcher::GetSaveData()->CurrentSave.StageCompletion;
 		int num_completed = 0;
@@ -207,6 +207,7 @@ bool InitializeHooks() {
 				SetDamage(EnemyID::em800, (cEnemyBossParam*)instance->enemyParam->mpEditObject);
 			}
 			if (vftable == 0x1409FE378) {
+				// Yellow Devil Minis
 				SetDamage(EnemyID::em900, (cEnemyBossParam*)instance->enemyParam->mpEditObject);
 			}
 			// Not doing em903, missiles should prob die to everything
@@ -221,6 +222,36 @@ bool InitializeHooks() {
 
 	Hook<int(), line()>::hook((void*)0x1400FC350, [](auto original) {
 		// Wily Stages unlock
+		auto watcher = APWatcher::instance();
+		auto save = APWatcher::GetSaveData();
+		if (watcher->GoalFlags & (int)GoalFlags::RobotMasters) {
+			int defeated = std::popcount(save->CurrentSave.StageCompletion & 0xFF);
+			if (defeated < watcher->RBMReq) {
+				return 0;
+			}
+		}
+		if (watcher->GoalFlags & (int)GoalFlags::Weapons) {
+			int sum = 0;
+			for (int i = 1; i <= 8; i++) {
+				if (watcher->HasItem(i)) {
+					sum++;
+				}
+			}
+			if (sum < watcher->WeaponReq) {
+				return 0;
+			}
+		}
+		if (watcher->GoalFlags & (int)GoalFlags::Medals) {
+			if (watcher->CountItem((int)APItem::GearMedal) < watcher->MedalReq) {
+				return 0;
+			}
+		}
+
+#ifndef DEBUG
+		if (watcher->GoalFlags == 0) {
+			return 0;
+		}
+#endif
 		return 0xFF;
 	});
 	

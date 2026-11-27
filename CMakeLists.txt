@@ -28,6 +28,7 @@ set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/dllmain.cpp
     ${CMAKE_SOURCE_DIR}/src/gui_main.cpp
     ${CMAKE_SOURCE_DIR}/src/gui_menus.cpp
+    ${CMAKE_SOURCE_DIR}/src/gui_style.cpp
     ${CMAKE_SOURCE_DIR}/src/hooks.cpp
     ${CMAKE_SOURCE_DIR}/src/log.cpp
     ${CMAKE_SOURCE_DIR}/src/dinput.def

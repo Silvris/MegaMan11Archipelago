@@ -26,7 +26,7 @@ std::vector<std::vector<int>> ConsumableRemap = {
 	{0x5004, 0x5003, 0x5009, 0x5001, 0x5002, 0x5006, 0x5007, 0x5005, 0x5008, 0x500A},
 	{0x6002, 0x600D, 0x600C, 0x600B, 0x6001, 0x6003, 0x6007, 0x6006, 0x6005, 0x6008, 0x6011, 0x6016, 0x6014, 0x6015, 0x6019, 0x6018, 0x6017, 0x6004, 0x600E, 0x600F, 0x6010, 0x600A, 0x6012, 0x6013, 0x6009},
 	{0x7009, 0x7007, 0x700D, 0x700E, 0x7010, 0x7012, 0x7004, 0x7005, 0x7006, 0x700C, 0x700F, 0x700B, 0x7013, 0x7014, 0x7001, 0x7002, 0x7003, 0x7008, 0x700A, 0x7011},
-	{0x800C, 0x8009, 0x800A, 0x8008, 0x800E, 0x800F, 0x8010, 0x8012, 0x8005, 0x8006, 0x8004, 0x8003, 0x8001, 0x8002, 0x8007, 0x800D, 0x8011, 0x800B},
+	{0x800B, 0x8009, 0x800A, 0x8008, 0x800D, 0x800E, 0x800F, 0x8014, 0x8005, 0x8006, 0x8004, 0x8003, 0x8001, 0x8002, 0x8007, 0x800C, 0x8010, 0x8011, 0x8012, 0x8013, 0x8015},
 	{0x9003, 0x9002, 0x9004, 0x9008, 0x9007, 0x9006, 0x9001, 0x9005, 0x9009},
 	{0xA00B, 0xA00A, 0xA006, 0xA001, 0xA002, 0xA003, 0xA004, 0xA005, 0xA007, 0xA008, 0xA009, 0xA00C, 0xA00D},
 	{0xB001},
@@ -69,14 +69,6 @@ void APWatcher::Main() {
 		if (f1_state & 0x8000) {
 			// Key is pressed
 			ToggleMenu();
-		}
-	}
-	short f2_state = GetKeyState(VK_F2);
-	if (f2_state != last_f2_state) {
-		last_f2_state = f2_state;
-		if (f2_state & 0x8000) {
-			auto current = MainExt->mpKeyboard->mActive;
-			MainExt->mpKeyboard->mActive = !current;
 		}
 	}
 
@@ -305,6 +297,13 @@ void APWatcher::Main() {
 		}
 	}
 
+	if (SaveData->CurrentSave.WeaponTutorials & 2) {
+		// Weird trick here: this is a cutscene flag (of which weapon tutorials count)
+		// so we check if 2 (opening cutscene) is set, which can only be set by game start
+		// Attract mode is 1
+		this->ProcessNextItem();
+	}
+
 	if (AP_IsInit()) {
 		if (AP_IsMessagePending()) {
 			PushMessage(AP_GetLatestMessage());
@@ -339,97 +338,32 @@ bool APWatcher::HasClearedStage(int rbm) {
 
 void APWatcher::ResetItems() {
 	GameComplete = false;
-	this->ChargeBuster = false;
-	this->DoubleGear = 0;
-	*(this->RBMFlag) = 0;
-	this->UnlockedRBMs = 0;
-	auto current = SaveData->CurrentSave;
-	current.Weapons2 = 1;
-	current.EnergyBalancer = 0;
-	current.BalancerNeo = 0;
-	current.AutoCharge = 0;
-	current.TankCapacity = 0;
-	current.BuddyCallUp = 0;
-	current.ScrewsUp = 0;
-	current.EnergyUp = 0;
-	current.WeaponUp = 0;
-	current.ShockAbsorber = 0;
-	current.BusterUp = 0;
-	current.CoolingFan = 0;
-	current.Awakener = 0;
-	current.SpeedBoost = 0;
-	current.PowerShield = 0;
-	current.EnergyDispenser = 0;
-	current.CoolingPlus = 0;
-	current.SpikeShoes = 0;
-	current.MysteryChip = 0;
-	for (int i = 0; i < 16; i++)
-		current.EquippedChips[i] = 0;
-	if (MainExt->mpPlayerManager->mpPlayer != NULL) {
-		// Strip an active Mega Man
-		auto player = MainExt->mpPlayerManager->mpPlayer;
-		for (int i = 0; i < 9; i++) {
-			player->AvailableWeapons[i] = 0;
-		}
-		player->RushCoil = 0;
-		player->RushJet = 0;
-	}
+	this->ReceivedItems.clear();
 }
 
 void APWatcher::ReceiveItem(int item) {
+	this->ReceivedItems.push_back(item);
+}
+
+void APWatcher::ProcessNextItem() {
+	auto current_index = SaveData->CurrentSave.N00009F2F;  // TODO: rename this in reclass
+	if (current_index < this->ReceivedItems.size()) {
+		this->ProcessIndividualItem(this->ReceivedItems[current_index]);
+		SaveData->CurrentSave.N00009F2F++;
+	}
+	this->RefreshMain();
+	this->RefreshChips();
+}
+
+void APWatcher::ProcessIndividualItem(int item) {
 	if (item < 0) {
 		// Core item, we probably don't want to handle it at all
-		return;
-	}
-	if (item & 0x100) {
-		// Robot Master Stage
-		auto rbm = (item & 0xFF) - 1;
-		this->UnlockedRBMs |= (1 << rbm);
-		this->UpdateRBMGUI();
-		return;
-	}
-	if (item < 9) {
-		// Robot Master Weapon
-		auto weapon = Weapons[item];
-		SaveData->CurrentSave.Weapons2 |= (1 << weapon);
-		MainExt->mpPlayerManager->Weapons |= (1 << weapon);
-		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
-			MainExt->mpPlayerManager->mpPlayer->AvailableWeapons[weapon] = item;
-		}
 		return;
 	}
 	int etank_max = 6;
 	if (SaveData->CurrentSave.TankCapacity) etank_max = 9;
 	switch (item) {
 		// Every remaining item is a special case
-	case APItem::RushCoil:
-		// Rush Coil
-		SaveData->CurrentSave.Weapons2 |= (1 << 9);
-		MainExt->mpPlayerManager->Weapons |= (1 << 9);
-		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
-			MainExt->mpPlayerManager->mpPlayer->RushCoil = true;
-		}
-		break;
-	case APItem::RushJet:
-		// Rush Jet
-		SaveData->CurrentSave.Weapons2 |= (1 << 10);
-		MainExt->mpPlayerManager->Weapons |= (1 << 10);
-		if (MainExt->mpPlayerManager->mpPlayer != NULL) {
-			MainExt->mpPlayerManager->mpPlayer->RushJet = true;
-		}
-		break;
-	case APItem::SpeedGear:
-		// Speed Gear
-		this->DoubleGear |= 1;
-		break;
-	case APItem::PowerGear:
-		// Power Gear
-		this->DoubleGear |= 2;
-		break;
-	case APItem::ChargeBuster:
-		// Charge Buster
-		this->ChargeBuster = true;
-		break;
 	case APItem::OneUp:
 		// 1-Up
 		if (SaveData->CurrentSave.Lives < 9) {
@@ -465,8 +399,6 @@ void APWatcher::ReceiveItem(int item) {
 	default:
 		break;
 	}
-	this->ReceivedItems.push_back(item);
-	this->RefreshChips();
 }
 
 bool APWatcher::HasItem(int item_id) {
@@ -474,6 +406,77 @@ bool APWatcher::HasItem(int item_id) {
 		if (this->ReceivedItems[i] == item_id) return true;
 	}
 	return false;
+}
+
+int APWatcher::CountItem(int item_id) {
+	int num = 0;
+	for (int i = 0; i < this->ReceivedItems.size(); i++) {
+		if (this->ReceivedItems[i] == item_id) num++;
+	}
+	return num;
+}
+
+void APWatcher::RefreshMain() {
+	for (int i = 0; i < this->ReceivedItems.size(); i++) {
+		int item = this->ReceivedItems[i];
+		switch (item) {
+		case APItem::BlockMan:
+		case APItem::AcidMan:
+		case APItem::ImpactMan:
+		case APItem::BounceMan:
+		case APItem::FuseMan:
+		case APItem::TundraMan:
+		case APItem::TorchMan:
+		case APItem::BlastMan:
+			// Robot Master Stage
+			this->UnlockedRBMs |= (1 << ((item & 0xFF) - 1));
+			this->UpdateRBMGUI();
+			break;
+		case APItem::BlockDropper:
+		case APItem::AcidBarrier:
+		case APItem::PileDriver:
+		case APItem::BounceBall:
+		case APItem::ScrambleThunder:
+		case APItem::TundraStorm:
+		case APItem::BlazingTorch:
+		case APItem::ChainBlast:
+			// Robot Master Weapon
+			SaveData->CurrentSave.Weapons2 |= (1 << Weapons[item]);
+			MainExt->mpPlayerManager->Weapons |= (1 << Weapons[item]);
+			if (MainExt->mpPlayerManager->mpPlayer != NULL) {
+				MainExt->mpPlayerManager->mpPlayer->AvailableWeapons[Weapons[item]] = item;
+			}
+			break;
+		case APItem::RushCoil:
+			// Rush Coil
+			SaveData->CurrentSave.Weapons2 |= (1 << 9);
+			MainExt->mpPlayerManager->Weapons |= (1 << 9);
+			if (MainExt->mpPlayerManager->mpPlayer != NULL) {
+				MainExt->mpPlayerManager->mpPlayer->RushCoil = true;
+			}
+			break;
+		case APItem::RushJet:
+			// Rush Jet
+			SaveData->CurrentSave.Weapons2 |= (1 << 10);
+			MainExt->mpPlayerManager->Weapons |= (1 << 10);
+			if (MainExt->mpPlayerManager->mpPlayer != NULL) {
+				MainExt->mpPlayerManager->mpPlayer->RushJet = true;
+			}
+			break;
+		case APItem::SpeedGear:
+			// Speed Gear
+			this->DoubleGear |= 1;
+			break;
+		case APItem::PowerGear:
+			// Power Gear
+			this->DoubleGear |= 2;
+			break;
+		case APItem::ChargeBuster:
+			// Charge Buster
+			this->ChargeBuster = true;
+			break;
+		}
+	}
 }
 
 void APWatcher::RefreshChips() {
@@ -596,6 +599,10 @@ void APWatcher::SendDeathlink(const char* reason) {
 	AP_DeathLinkSend(std::string(reason));
 }
 
+BigInt::bigint APWatcher::GetEnergylink() {
+	return EnergylinkLastKnown;
+}
+
 void APWatcher::SendEnergylink(long long num) {
 	if (!AP_IsInit()) return;
 	std::unique_lock<std::mutex> lock(EnergylinkAccess);
@@ -677,6 +684,22 @@ void ConsumablesSet(int consumables) {
 	APWatcher::instance()->ConsumableChecks = (bool)consumables;
 }
 
+void GoalSet(int goal) {
+	APWatcher::instance()->GoalFlags = goal;
+}
+
+void RBMReqSet(int rbms) {
+	APWatcher::instance()->RBMReq = rbms;
+}
+
+void WeaponReqSet(int weapons) {
+	APWatcher::instance()->WeaponReq = weapons;
+}
+
+void MedalReqSet(int medals) {
+	APWatcher::instance()->MedalReq = medals;
+}
+
 void BlockManWeakness(std::map<int, int> weakness) {
 	APWatcher::instance()->AdjustedDamage.emplace((int)EnemyID::em800, weakness);
 }
@@ -736,6 +759,8 @@ void SetReplyUpdate(AP_SetReply reply) {
 bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const char* password) {
 	if (AP_IsInit()) return false; // don't try to immediately reconnect without disconnecting first
 	AP_Init(hostname, "Mega Man 11", slotname, password);
+	AP_NetworkVersion version{ 0, 6, 8 };
+	AP_SetClientVersion(&version);
 	AP_SetItemRecvCallback(ItemReceivedHandler);
 	AP_SetItemClearCallback(ItemClearedHandler);
 	AP_SetLocationCheckedCallback(CollectHandler);
@@ -743,6 +768,10 @@ bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const ch
 	AP_SetDeathLinkSupported(true);
 	AP_RegisterSlotDataIntCallback("energy_link", &EnergylinkSet);
 	AP_RegisterSlotDataIntCallback("consumables", &ConsumablesSet);
+	AP_RegisterSlotDataIntCallback("goal", &GoalSet);
+	AP_RegisterSlotDataIntCallback("rbm_requirement", &RBMReqSet);
+	AP_RegisterSlotDataIntCallback("weapon_requirement", &WeaponReqSet);
+	AP_RegisterSlotDataIntCallback("medal_goal", &MedalReqSet);
 	AP_RegisterSlotDataIntCallback("wily_3_requirement", &SetWily3Requirement);
 	AP_RegisterSlotDataMapIntIntCallback("BlockManWeakness", &BlockManWeakness);
 	AP_RegisterSlotDataMapIntIntCallback("AcidManWeakness", &AcidManWeakness);

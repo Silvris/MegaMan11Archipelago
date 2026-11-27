@@ -102,7 +102,7 @@ void InitializeIMGUID3D11(IDXGISwapChain1* swapchain) {
 		LogToFile("IMGUI", "Failed to create render target view.");
 		return;
 	}
-
+	SetImGuiStyle();
 	initializedImgui = true;
 	LogToFile("IMGUI", "ImGui DX11 initialized.");
 }

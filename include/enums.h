@@ -96,6 +96,7 @@ namespace APItem {
 		SuperGuardSchem = 0x47,
 		EddieCallSchem = 0x48,
 		BeatCallSchem = 0x49,
+		GearMedal = 0x4A,
 
 		BlockMan = 0x101,
 		AcidMan = 0x102,
@@ -123,5 +124,20 @@ namespace StageNo {
 		Wily2 = 10,
 		Wily3 = 11,
 		Wily4 = 12,
+		IntroSequence = 13,
+		WilySelect = 14,
+		WilySequence = 16,
+
+		TitleScreen = 19,
+		Intro = 21,
+		StageSelect = 22,
+	};
+}
+
+namespace GoalFlags {
+	enum GoalFlags {
+		RobotMasters = 1,
+		Weapons = 2,
+		Medals = 4,
 	};
 }

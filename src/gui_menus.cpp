@@ -67,7 +67,9 @@ void PushMessage(AP_Message* message) {
 		out.push_back(std::make_pair(item_send->item, item_color));
 		out.push_back(std::make_pair(" to ", ImVec4(1, 1, 1, 1)));
 		out.push_back(std::make_pair(item_send->recvPlayer, ImVec4(0.98, 0.98, 0.824, 1)));
-		out.push_back(std::make_pair(".", ImVec4(1, 1, 1, 1)));
+		out.push_back(std::make_pair(" (", ImVec4(1, 1, 1, 1)));
+		out.push_back(std::make_pair(item_send->location, ImVec4(0, 1, 0.5, 1)));
+		out.push_back(std::make_pair(").", ImVec4(1, 1, 1, 1)));
 		break;
 	case AP_MessageType::ItemRecv:
 		item_recv = (AP_ItemRecvMessage*)message;
@@ -90,7 +92,9 @@ void PushMessage(AP_Message* message) {
 		out.push_back(std::make_pair(item_recv->item, item_color));
 		out.push_back(std::make_pair(" from ", ImVec4(1, 1, 1, 1)));
 		out.push_back(std::make_pair(item_recv->sendPlayer, ImVec4(0.98, 0.98, 0.824, 1)));
-		out.push_back(std::make_pair(".", ImVec4(1, 1, 1, 1)));
+		out.push_back(std::make_pair(" (", ImVec4(1, 1, 1, 1)));
+		out.push_back(std::make_pair(item_recv->location, ImVec4(0, 1, 0.5, 1)));
+		out.push_back(std::make_pair(").", ImVec4(1, 1, 1, 1)));
 		break;
 	case AP_MessageType::Countdown:
 		out.push_back(std::make_pair(message->text + "!", ImVec4(1, 1, 1, 1)));
@@ -122,6 +126,13 @@ void SendAPMessage(const char* buffer) {
 void APGUIMenu() {
 	ImGuiWindowFlags window_flags = 0;
 	auto io = ImGui::GetIO();
+	auto style = ImGui::GetStyle();
+	if (!io.NavActive) {
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.09f, 0.12f, 0.18f, 0.3f));
+	}
+	else {
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.09f, 0.12f, 0.18f, 1.0f));
+	}
 	if (!show_window) return;
 	if (!ImGui::Begin("Archipelago Client", 0, window_flags)) {
 		io.MouseDrawCursor = false;
@@ -129,6 +140,7 @@ void APGUIMenu() {
 		return;
 	}
 	io.MouseDrawCursor = true;
+
 	ImGui::BeginTabBar("Archipelago", ImGuiTabBarFlags_NoCloseWithMiddleMouseButton);
 
 	if (ImGui::BeginTabItem("Server")) {
@@ -143,7 +155,6 @@ void APGUIMenu() {
 		ImGui::SameLine();
 		ImGui::Checkbox("Auto-scroll", &enable_auto_scroll);
 		ImGui::Separator();
-		ImGui::Text(std::format("5: {0}", ImGui::IsKeyDown(ImGuiKey_5)).c_str());
 		auto size = ImGui::GetWindowSize();
 		ImGui::BeginChild("ScrollRegion", ImVec2(size.x - 25, size.y - 130), ImGuiChildFlags_Borders, 0);
 		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 0));
@@ -159,6 +170,7 @@ void APGUIMenu() {
 		}
 		if (enable_auto_scroll && auto_scroll_next) {
 			ImGui::SetScrollHereY(1.0f);
+			auto_scroll_next = false;
 		}
 		ImGui::PopTextWrapPos();
 		ImGui::PopStyleVar();
@@ -176,8 +188,51 @@ void APGUIMenu() {
 		ImGui::EndTabItem();
 	}
 
+	if (ImGui::BeginTabItem("Goal")) {
+		if (APWatcher::instance()->GoalFlags == 0) {
+			ImGui::Text("No Goal known.");
+		}
+		if (APWatcher::instance()->GoalFlags & GoalFlags::RobotMasters) {
+			int defeated = std::popcount(APWatcher::GetSaveData()->CurrentSave.StageCompletion & 0xFF);
+			bool completed = defeated >= APWatcher::instance()->RBMReq;
+			ImVec4 rbm_color(1, 0, 0, 1);
+			std::string rbm_text = std::format("Robot Masters Defeated: {0} / {1}", defeated, APWatcher::instance()->RBMReq);
+			if (completed) {
+				rbm_color = ImVec4(0, 1, 0, 1);
+			}
+			ImGui::TextColored(rbm_color, rbm_text.c_str());
+		}
+		if (APWatcher::instance()->GoalFlags & GoalFlags::Weapons) {
+			int sum = 0;
+			for (int i = 1; i <= 8; i++) {
+				if (APWatcher::instance()->HasItem(i)) {
+					sum++;
+				}
+			}
+			bool completed = sum >= APWatcher::instance()->WeaponReq;
+			ImVec4 wep_color(1, 0, 0, 1);
+			std::string wep_text = std::format("Weapons: {0} / {1}", sum, APWatcher::instance()->WeaponReq);
+			if (completed) {
+				wep_color = ImVec4(0, 1, 0, 1);
+			}
+			ImGui::TextColored(wep_color, wep_text.c_str());
+		}
+		if (APWatcher::instance()->GoalFlags & GoalFlags::Medals) {
+			int num = APWatcher::instance()->CountItem(APItem::GearMedal);
+			bool completed = num >= APWatcher::instance()->MedalReq;
+			ImVec4 medal_color(1, 0, 0, 1);
+			std::string medal_text = std::format("Gear Medals: {0} / {1}", num, APWatcher::instance()->MedalReq);
+			if (completed) {
+				medal_color = ImVec4(0, 1, 0, 1);
+			}
+			ImGui::TextColored(medal_color, medal_text.c_str());
+		}
+		ImGui::EndTabItem();
+	}
+
 	if (APWatcher::instance()->EnergylinkEnabled) {
 		if (ImGui::BeginTabItem("EnergyLink")) {
+			ImGui::Text(std::format("Available Bolts: {0}", std::string(APWatcher::instance()->GetEnergylink() / 140000000)).c_str());
 			if (ImGui::Button("Health")) {
 				auto playerManager = APWatcher::GetMainExt()->mpPlayerManager;
 				if (playerManager != NULL) {
@@ -270,16 +325,16 @@ void APGUIMenu() {
 			}
 			if (ImGui::Button("10 Bolts")) {
 				auto savedata = APWatcher::GetSaveData();
-				auto recover = APWatcher::instance()->DrainEnergylink(1, 140000000 * 10);
+				auto recover = APWatcher::instance()->DrainEnergylink(10, 140000000);
 				if (recover >= 1) {
-					savedata->CurrentSave.ScrewTotal += (recover * 10);
+					savedata->CurrentSave.ScrewTotal += recover;
 				}
 			}
 			if (ImGui::Button("100 Bolts")) {
 				auto savedata = APWatcher::GetSaveData();
-				auto recover = APWatcher::instance()->DrainEnergylink(1, 140000000 * 100);
+				auto recover = APWatcher::instance()->DrainEnergylink(100, 140000000);
 				if (recover >= 1) {
-					savedata->CurrentSave.ScrewTotal += (recover * 100);
+					savedata->CurrentSave.ScrewTotal += recover;
 				}
 			}
 
@@ -326,15 +381,6 @@ void APGUIMenu() {
 			}
 			if (ImGui::Button("Demo Window")) {
 				demo = true;
-			}
-			if (ImGui::Button("Debug Log")) {
-				debug_log = true;
-			}
-			if (ImGui::Button("Style Editor")) {
-				style_editor = true;
-			}
-			if (style_editor) {
-				ImGui::ShowStyleEditor();
 			}
 			ImGui::TreePop();
 		}
@@ -383,18 +429,15 @@ void APGUIMenu() {
 		ImGui::EndTabItem();
 	}
 #endif
-
 	ImGui::EndTabBar();
+
 #if DEBUG
 	if (demo) {
 		ImGui::ShowDemoWindow(&demo);
 	}
-	if (debug_log) {
-		ImGui::ShowDebugLogWindow(&debug_log);
-	}
-
 #endif
 	ImGui::End();
+	ImGui::PopStyleColor();
 }
 
 void ConnectMenu() {
