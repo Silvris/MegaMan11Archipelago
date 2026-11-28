@@ -25,6 +25,7 @@ void Initialize() {
     LogToFile("INIT", "Initializing APWatcher.");
     DWORD thread;
     CreateThread(NULL, 0, MainLoop, 0, 0, &thread);
+    LogToFile("INIT", "Initialize complete.");
 }
 
 BOOL APIENTRY DllMain( HMODULE hModule,

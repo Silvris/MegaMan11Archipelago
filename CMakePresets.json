@@ -4,14 +4,16 @@
     {
       "name": "x64-Debug",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_MODE": "Debug"
       }
     },
     {
       "name": "x64-Release",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_MODE":  "Release"
       }
-    }
+    },
   ]
 }

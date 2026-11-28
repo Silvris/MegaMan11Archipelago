@@ -39,9 +39,9 @@ static short last_f2_state = 0;
 static bool energylink_state = false;
 static bool GameComplete = false;
 
-static sSaveDataExt* SaveData = NULL;
-static sMainExt* MainExt = NULL;
-static sApp* App = NULL;
+static sSaveDataExt* SaveData = nullptr;
+static sMainExt* MainExt = nullptr;
+static sApp* App = nullptr;
 
 static std::vector<int> LocationsChecked;
 
@@ -802,15 +802,18 @@ std::string APWatcher::GetAPConnection() {
 
 DWORD WINAPI MainLoop(LPVOID lpParam) {
 	LogToFile("WATCHER", "Starting watcher.");
-	while (SaveData == NULL) {
+	while (SaveData == nullptr) {
 		SaveData = (sSaveDataExt*)(*(long*)0x140C3F710);
 	}
-	while (MainExt == NULL) {
+	LogToFile("WATCHER", "Found SaveData.");
+	while (MainExt == nullptr) {
 		MainExt = (sMainExt*)(*(long*)0x140C3F8F0);
 	}
-	while (App == NULL) {
+	LogToFile("WATCHER", "Found MainExt.");
+	while (App == nullptr) {
 		App = (sApp*)(*(long*)0x140C41300);
 	}
+	LogToFile("WATCHER", "Found App.");
 	LogToFile("INIT", "Initiating Hooks.");
 	InitializeHooks();  // do it here, as we have to wait for the exe to be uncompressed
 	InitializeIMGUIHooks((sRenderExt*)MainExt->mpRender);
