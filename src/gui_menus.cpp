@@ -144,7 +144,7 @@ void APGUIMenu() {
 	ImGui::BeginTabBar("Archipelago", ImGuiTabBarFlags_NoCloseWithMiddleMouseButton);
 
 	if (ImGui::BeginTabItem("Server")) {
-		ImGui::Text(APWatcher::instance()->GetAPConnection().c_str());
+		ImGui::Text(APWatcher::instance()->GetAPConnectionString().c_str());
 		ImGui::SameLine();
 		if (!APWatcher::instance()->Connected()) {
 			if (ImGui::Button("Connect")) {

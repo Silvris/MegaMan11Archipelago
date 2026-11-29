@@ -59,7 +59,8 @@ APWatcher::APWatcher() {
 }
 
 bool APWatcher::Connected() {
-	return AP_IsInit();
+	if(!AP_IsInit()) return false;
+	return AP_GetConnectionStatus() == AP_ConnectionStatus::Authenticated;
 }
 
 void APWatcher::Main() {
@@ -793,9 +794,13 @@ bool APWatcher::ConnectToAP(const char* hostname, const char* slotname, const ch
 	return AP_IsInit();
 }
 
-std::string APWatcher::GetAPConnection() {
-	if (!AP_IsInit()) {
+std::string APWatcher::GetAPConnectionString() {
+	if (!AP_IsInit() || AP_GetConnectionStatus() == AP_ConnectionStatus::Disconnected) {
 		return "Not connected to Archipelago.";
+	}
+	AP_ConnectionStatus connection_status = AP_GetConnectionStatus();
+	if (connection_status == AP_ConnectionStatus::ConnectionRefused) {
+		return std::string(std::format("Failed to connect to {0} as {1}.", this->host, this->slot));
 	}
 	return std::string(std::format("Connected to {0} as {1}.", this->host, this->slot));
 }

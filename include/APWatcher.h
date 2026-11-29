@@ -24,7 +24,7 @@ public:
 	void Main();
 	bool ConnectToAP(const char* host, const char* slot, const char* password);
 	bool Connected();
-	std::string GetAPConnection();
+	std::string GetAPConnectionString();
 	BigInt::bigint GetEnergylink();
 	void SendSay(std::string buffer);
 	void ResetItems();
