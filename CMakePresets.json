@@ -11,9 +11,9 @@
     {
       "name": "x64-Release",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_BUILD_TYPE": "Release",
         "BUILD_MODE":  "Release"
       }
-    },
+    }
   ]
 }

@@ -22,6 +22,10 @@ target_include_directories(dinput8 PRIVATE
     ${CMAKE_SOURCE_DIR}/lib/imgui/backends
 )
 
+target_compile_options(dinput8 PRIVATE "/Zi")
+target_compile_options(dinput8 PRIVATE "/Ob0")
+target_compile_options(dinput8 PRIVATE "/Od")
+
 set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/APWatcher.cpp
     ${CMAKE_SOURCE_DIR}/src/dinput8_inject.cpp
