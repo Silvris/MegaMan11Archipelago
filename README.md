@@ -14,3 +14,6 @@ If you ever want to uninstall the client, delete the following files:
 - imgui.ini
 - mm11_archipelago.log
 - /.datapkg-cache/
+
+## Special Thanks
+Special thanks go to Andoryuuta for providing the DTI dump for MM11, as well as him and Fexty for answering my questions about the engine.
