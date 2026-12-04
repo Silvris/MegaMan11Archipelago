@@ -137,6 +137,7 @@ void APGUIMenu() {
 	if (!ImGui::Begin("Archipelago Client", 0, window_flags)) {
 		io.MouseDrawCursor = false;
 		ImGui::End();
+		ImGui::PopStyleColor();
 		return;
 	}
 	io.MouseDrawCursor = true;
