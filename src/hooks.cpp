@@ -42,6 +42,16 @@ void ApplyEnergylinkStatus(bool status) {
 	VirtualProtect((void*)jmp_table, sizeof(int) * 15, oldProt, &oldProt);
 }
 
+void ApplyConsumablesStatus(bool consumables) {
+	if (consumables) {
+		// Enable All Consumables
+		PatchBytes(0x1400F07A5, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove Normal consumables from Superhero
+		PatchBytes(0x1400F02D8, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove Casual consumables from Normal+
+		PatchBytes(0x1400F0641, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove boss rush consumable from Superhero
+		PatchBytes(0x1400F06EF, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Load Casual consumable hide flags
+	}
+}
+
 void SetWily3Requirement(int req) {
 	// this edits two instructions
 	// The first half changes the compare to compare against req
@@ -364,12 +374,6 @@ bool InitializeHooks() {
 
 	// Init Save
 	PatchBytes(0x1400CF3C4, { 0x01, 0x00, 0x00, 0x00 }); // Disable Rush Coil base
-
-	// Enable All Consumables
-	PatchBytes(0x1400F07A5, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove Normal consumables from Superhero
-	PatchBytes(0x1400F02D8, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove Casual consumables from Normal+
-	PatchBytes(0x1400F0641, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Remove boss rush consumable from Superhero
-	PatchBytes(0x1400F06EF, { 0xB8, 0x01, 0x00, 0x00, 0x00 }); // Load Casual consumable hide flags
 
 
 	MH_ApplyQueued();

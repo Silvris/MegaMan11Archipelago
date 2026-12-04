@@ -9,11 +9,20 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 add_subdirectory(lib/APCpp)
 add_subdirectory(lib/minhook)
 
+target_compile_options(APCpp PRIVATE "/Zi")
+target_compile_options(APCpp PRIVATE "/Ob0")
+target_compile_options(APCpp PRIVATE "/Od")
+
 if(${BUILD_MODE} STREQUAL "Debug")
     add_compile_definitions("DEBUG")
 endif()
 
 add_library(dinput8 SHARED)
+
+target_compile_options(dinput8 PRIVATE "/Zi")
+target_compile_options(dinput8 PRIVATE "/Ob0")
+target_compile_options(dinput8 PRIVATE "/Od")
+
 target_include_directories(dinput8 PRIVATE
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/lib/APCpp
@@ -22,9 +31,6 @@ target_include_directories(dinput8 PRIVATE
     ${CMAKE_SOURCE_DIR}/lib/imgui/backends
 )
 
-target_compile_options(dinput8 PRIVATE "/Zi")
-target_compile_options(dinput8 PRIVATE "/Ob0")
-target_compile_options(dinput8 PRIVATE "/Od")
 
 set(SOURCES
     ${CMAKE_SOURCE_DIR}/src/APWatcher.cpp

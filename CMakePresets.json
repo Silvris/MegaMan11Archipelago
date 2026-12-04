@@ -12,7 +12,14 @@
       "name": "x64-Release",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
-        "BUILD_MODE":  "Release"
+        "BUILD_MODE": "Release"
+      }
+    },
+    {
+      "name": "x64-RelWithDebInfo",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "BUILD_MODE": "Release"
       }
     }
   ]

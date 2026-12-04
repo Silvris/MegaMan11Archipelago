@@ -73,6 +73,17 @@ void APWatcher::Main() {
 		}
 	}
 
+	short f2_state = GetKeyState(VK_F2);
+	if (f2_state != last_f2_state) {
+		last_f2_state = f2_state;
+		if (f2_state & 0x8000) {
+			// Key is pressed
+			std::unique_lock<std::mutex> test_lock(EnergylinkAccess, std::defer_lock);
+			bool status = test_lock.try_lock();
+			LogToFile("DEBUG", std::format("Awaiting: {0}, Last Known: {1}, Mutex: {2}", AwaitingELUpdate, std::string(EnergylinkLastKnown), status));
+		}
+	}
+
 	for (int i = 0; i < 10; i++) {
 		if (SaveData->CurrentSave.StageCompletion & (1 << i)) {
 			this->SendLocation(i+1);
@@ -617,6 +628,7 @@ void APWatcher::SendEnergylink(long long num) {
 	request.operations.emplace_back(main_op);
 	request.default_value = 0;
 	request.type = AP_DataType::Int;
+	request.want_reply = true;
 	AP_SetServerData(&request);
 }
 
@@ -676,6 +688,7 @@ void EnergylinkSet(int energylink) {
 	noop.value = (void*)&zero;
 	request.operations.emplace_back(noop);
 	request.type = AP_DataType::Int;
+	request.want_reply = true;
 	AP_SetServerData(&request);
 	ApplyEnergylinkStatus((bool)energylink);
 }
@@ -683,6 +696,7 @@ void EnergylinkSet(int energylink) {
 void ConsumablesSet(int consumables) {
 	// possible values are 0 1 2, so we can just safely bool it
 	APWatcher::instance()->ConsumableChecks = (bool)consumables;
+	ApplyConsumablesStatus((bool)consumables);
 }
 
 void GoalSet(int goal) {
