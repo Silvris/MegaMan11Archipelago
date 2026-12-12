@@ -103,6 +103,15 @@ void PushMessage(AP_Message* message) {
 		out.push_back(std::make_pair(message->text, ImVec4(1, 1, 1, 1)));
 		break;
 	}
+	// parse here for any necessary escapes
+	for (int i = 0; i < out.size(); i++) {
+		size_t ofs = 0;
+		while (out[i].first.find("%", ofs) != std::string::npos) {
+			ofs = out[i].first.find("%", ofs);
+			out[i].first.insert(ofs, "%");
+			ofs += 2;
+		}
+	}
 	Messages.push_back(out);
 	auto_scroll_next = true;
 }
