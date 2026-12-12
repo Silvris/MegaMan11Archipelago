@@ -6,11 +6,11 @@
 #include <string>
 #include <format>
 
-static char hostname[128] = "localhost:38281";
-static char slotname[16] = "Player1";
-static char team[16] = "";
-static char password[16] = "";
-static char input[64] = "";
+static char hostname[129] = "localhost:38281";
+static char slotname[17] = "Player1";
+static char team[17] = "";
+static char password[17] = "";
+static char input[65] = "";
 
 static std::vector<std::vector<std::pair<std::string, ImVec4>>> Messages;
 
