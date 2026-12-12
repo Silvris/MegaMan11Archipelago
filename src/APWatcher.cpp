@@ -657,7 +657,7 @@ void DeathlinkHandler(std::string source, std::string reason) {
 		LogToFile("WATCHER", "Deathlink: Player not in stage.");
 		return;
 	}
-	IsDeathlinkOccurring = true;
+	SetDeathlinkOccurring();
 	MainExt->mpPlayerManager->mpPlayer->KillMegaMan();
 	PushSimpleMessage("Deathlink from " + source + ": " + reason);
 }

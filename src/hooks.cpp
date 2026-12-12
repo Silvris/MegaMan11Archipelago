@@ -120,6 +120,10 @@ void SetDamage(EnemyID id, cEnemyBossParam* param) {
 	}
 }
 
+void SetDeathlinkOccurring() {
+	IsDeathlinkOccurring = true;
+}
+
 bool InitializeHooks() {
 	MH_Initialize();
 
